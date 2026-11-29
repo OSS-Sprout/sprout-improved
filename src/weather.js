@@ -98,6 +98,16 @@ export async function fetchWeather(coords = COORDINATES) {
     return weatherData;
   } catch (error) {
     console.warn("날씨 데이터 불러오기를 실패했습니다");
-    return structuredClone(DEFAULT_WEATHER); // 만약 반환받은 속성을 수정하더라도 원본이 바뀌지 않도록 복사해놓기
+
+    // 날씨 데이터를 불러오는 것을 실패했을 때 기존에 저장된 데이터가 있다면 그 데이터를 사용
+    try {
+      const rawCache = localStorage.getItem(cacheKey);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (parsed.data) return parsed.data;
+      }
+    } catch {}
+
+    return structuredClone(DEFAULT_WEATHER); // 기존 데이터도 없다면 기본값으로 반환
   }
 }
