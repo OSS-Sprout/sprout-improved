@@ -1,55 +1,19 @@
-<div align="center">
+# 프로젝트 소개
+Sprout은 반려식물마다 물 주는 주기를 기록하고 오늘 물을 줘야 할 식물을 알려 주는 React 웹 앱이다.
 
-# 🌿 Sprout
+## 원본 오픈소스 출처
+[ZhenyuanPAN822/sprout-plant-care](https://github.com/ZhenyuanPAN822/sprout-plant-care) (MIT License)
 
-**Keep every houseplant alive and thriving — see what needs water today, track each plant's care schedule, and never forget a watering again.**
+## 실행 방법
+| 명령 |
+|---|
+| `npm install` |
+| `npm run dev` |
 
-[![Live Demo](https://img.shields.io/badge/demo-live-2f7d43?style=for-the-badge)](https://zhenyuanpan822.github.io/sprout-plant-care/)
-[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+## 주요 변경사항
+기존에 예시 식물이 10개가 원하지 않아도 들어가 있으며 데이터가 localStorage에 저장이 되어있어 기기나 브라우저를 바꾸면 데이터가 사라지고, 저장에 실패해도 알려주지 않았던 문제가 있었다. 이에 예시 식물을 삭제하고 MockAPI를 REST 저장으로 바꾸었으며, 로딩 및 오류 상태를 표시하였다. 
 
-[**🚀 Live Demo**](https://zhenyuanpan822.github.io/sprout-plant-care/)
+Open API로 Open-meteo를 사용하고 axios를 호출하여 앞으로 물 주기 간격을 보정하는데 사용할 수 있는 데이터를 1시간 캐시로 사용할 수 있도록 만들었다 .
 
-</div>
-
----
-
-## 🧭 The problem
-Plant parents don't kill plants on purpose — they just forget. One plant wants water every four days, another every three weeks, and they're scattered across five rooms. Keeping it all in your head is how the fiddle leaf fig ends up crispy.
-
-## 💡 What Sprout does
-Sprout is a calm, **local-first** plant-care companion built around one question: *what needs me today?*
-
-- **A "Today" garden** that tells you exactly which plants are thirsty — water them right from the home screen.
-- **Per-plant care** — watering interval, light, humidity, difficulty, a live soil-moisture meter, care tips and your own notes.
-- **A care schedule** that buckets every plant by when it's due (now / tomorrow / this week / later) and re-sorts the instant you tap 💧.
-- **Watering history** logged for every plant.
-
-Everything lives privately in your browser. No account, no notifications you'll mute.
-
-![Sprout screenshot](docs/assets/screenshot.png)
-
-## ✨ Highlights
-| | Feature | Detail |
-|---|---|---|
-| 💧 | **Today view** | Exactly what's thirsty, water in one tap |
-| 📅 | **Smart schedule** | Plants bucketed by due date, auto re-sorting |
-| 🌡 | **Soil-moisture meter** | A live gauge of how thirsty each plant is |
-| 🪴 | **Rich plant profiles** | Light, humidity, difficulty, tips & notes |
-| 🕓 | **Watering history** | Every watering logged per plant |
-| 🔒 | **Local-first** | Private, offline, no sign-up |
-
-## 🛠️ Tech
-React 19 · Vite 8 · Tailwind CSS 3 · **Schibsted Grotesk** + Inter · real plant photography · localStorage with a date-based care engine · GitHub Pages.
-
-Art-directed around a forest-green, warm-oat & terracotta palette — a quiet garden journal, not a utility app.
-
-## 🚀 Quick start
-```bash
-git clone https://github.com/ZhenyuanPAN822/sprout-plant-care.git
-cd sprout-plant-care && npm install && npm run dev
-```
-
-## 📄 License
-MIT — see [LICENSE](LICENSE).
+## Vercel URL
+https://sprout-improved.vercel.app/
