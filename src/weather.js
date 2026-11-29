@@ -1,3 +1,5 @@
+import axios from "axios";
+
 const COORDINATES = {
   latitude: 36.1022, // Open-Meteo를 호출할 기본값 한동대 좌표 (협업가이드 v2)
   longitude: 129.3898,
@@ -53,10 +55,8 @@ export async function fetchWeather(coords = COORDINATES) {
 
   // API 요청
   try {
-    const response = await fetch(url);
-
-    if (!response.ok) throw new Error("HTTP Error");
-    const datas = await response.json();
+    const response = await axios.get(url);
+    const datas = response.data;
 
     // 필요한 날씨 데이터 추출하여 객체로 구조화
     const weatherData = {
@@ -98,6 +98,16 @@ export async function fetchWeather(coords = COORDINATES) {
     return weatherData;
   } catch (error) {
     console.warn("날씨 데이터 불러오기를 실패했습니다");
-    return structuredClone(DEFAULT_WEATHER); // 만약 반환받은 속성을 수정하더라도 원본이 바뀌지 않도록 복사해놓기
+
+    // 날씨 데이터를 불러오는 것을 실패했을 때 기존에 저장된 데이터가 있다면 그 데이터를 사용
+    try {
+      const rawCache = localStorage.getItem(cacheKey);
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache);
+        if (parsed.data) return parsed.data;
+      }
+    } catch {}
+
+    return structuredClone(DEFAULT_WEATHER); // 기존 데이터도 없다면 기본값으로 반환
   }
 }
