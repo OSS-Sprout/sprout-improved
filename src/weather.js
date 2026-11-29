@@ -1,3 +1,5 @@
+import axios from "axios";
+
 const COORDINATES = {
   latitude: 36.1022, // Open-Meteo를 호출할 기본값 한동대 좌표 (협업가이드 v2)
   longitude: 129.3898,
@@ -53,10 +55,8 @@ export async function fetchWeather(coords = COORDINATES) {
 
   // API 요청
   try {
-    const response = await fetch(url);
-
-    if (!response.ok) throw new Error("HTTP Error");
-    const datas = await response.json();
+    const response = await axios.get(url);
+    const datas = response.data;
 
     // 필요한 날씨 데이터 추출하여 객체로 구조화
     const weatherData = {
