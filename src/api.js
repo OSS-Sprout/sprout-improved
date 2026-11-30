@@ -8,7 +8,9 @@ async function request(path, options){
     const response = await fetch(`${BASE_URL}${path}`, options);
 
     if(!response.ok){
-        throw new Error(`HTTP ${response.status}`);
+        const error = new Error(`HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
     return response.json();
 }
@@ -26,8 +28,13 @@ export function createUser(user){
     });
 }
 
-export function fetchPlants(userId){
-    return request(`/users/${userId}/plants`);
+export async function fetchPlants(userId){
+    try{
+        return await request(`/users/${userId}/plants`);
+    } catch(e){
+        if(e.status === 404) return [];
+        throw e;
+    }
 }
 
 export function createPlant(userId, plant){
