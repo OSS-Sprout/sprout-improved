@@ -5,6 +5,18 @@ import { ROOMS, LIGHT, DIFFICULTY } from "./data.js";
 import Garden from "./views/Garden.jsx";
 import Plant from "./views/Plant.jsx";
 import Schedule from "./views/Schedule.jsx";
+import Landing from "./views/Landing.jsx";
+
+const USER_KEY = "sprout_user_v1";
+
+function loadSavedUser(){
+  try{
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch{
+    return null;
+  }
+}
 
 function useScrolled() {
   const [s, setS] = useState(false);
@@ -63,6 +75,8 @@ export default function App() {
   const [adding, setAdding] = useState(false);
   const scrolled = useScrolled();
 
+  const [currentUser, setCurrentUser] = useState(loadSavedUser); // {id, name} 또는 null 저장
+
   // 서버 통신 상태
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
@@ -70,9 +84,10 @@ export default function App() {
 
   // 1. 목록 불러오기 GET
   const load = async() => {
+    if(!currentUser) return;
     setStatus("loading");
     try{
-      const data = await fetchPlants();
+      const data = await fetchPlants(currentUser.id);
       setPlants(data);
       setStatus("ready");
     } catch(e){
@@ -80,7 +95,7 @@ export default function App() {
       setStatus("error");
     }
   };
-  useEffect(() => {load();}, []);
+  useEffect(() => {load();}, [currentUser]);
 
   // 2. 수정 저장 (PUT)
   const update = async(plant) => {
@@ -98,12 +113,27 @@ export default function App() {
   // 4. 식물 추가 (POST)
   const add = async(plant) => {
     try{
-      const created = await createPlant(plant);
+      const created = await createPlant(currentUser.id, plant);
       setPlants((prev) => [created, ...prev]);
     } catch(e){
       setSaveError(`식물 추가에 실패했습니다: ${e.message}`);
     }
   }
+
+  // 사용자 입장 / 바꾸기
+  const enter = (user) => {
+    try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch {}
+    setCurrentUser(user);
+  };
+  const leave = () => {
+    try { localStorage.removeItem(USER_KEY); } catch {}
+    setCurrentUser(null);
+    setPlants([]);          // 이전 사람 식물이 잠깐 보이지 않게
+    setView("garden");
+    setCurrentId(null);
+    setAdding(false);
+    setSaveError("");
+  };
 
   const open = (plant) => { setCurrentId(plant.id); setView("plant"); window.scrollTo(0, 0); };
   const go = (v) => { setView(v); window.scrollTo(0, 0); };
@@ -117,38 +147,50 @@ export default function App() {
             <span className="w-8 h-8 rounded-xl bg-brand-600 grid place-items-center text-paper text-lg">🌿</span>
             <span className="font-display text-2xl font-extrabold tracking-tight">Sprout</span>
           </button>
-          <nav className="flex items-center gap-1 sm:gap-2">
-            {[["garden", "Garden"], ["schedule", "Schedule"]].map(([k, l]) => (
-              <button key={k} onClick={() => go(k)} className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${view === k ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</button>
-            ))}
-            <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
-          </nav>
+          {currentUser &&(
+            <nav className="flex items-center gap-1 sm:gap-2">
+              <span className="hidden sm:inline text-sm text-mute mr-1">{currentUser.name} 님</span>
+              {[["garden", "Garden"], ["schedule", "Schedule"]].map(([k, l]) => (
+                <button key={k} onClick={() => go(k)} className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${view === k ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</button>
+              ))}
+              <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
+              <button onClick={leave} className="rounded-full px-3 py-2 text-sm text-mute hover:text-ink transition-colors">사용자 바꾸기</button>
+            </nav>
+          )}
         </div>
       </header>
 
       <main className="flex-1 mx-auto max-w-6xl w-full px-5 sm:px-8 py-10">
-        {saveError && (
-          <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-rose/10 text-rose px-4 py-3 text-sm">
-            <span>{saveError}</span>
-            <button onClick={() => setSaveError("")} className="font-semibold">닫기</button>
-          </div>
-        )}
-        
-        {status === "loading" && <p className="text-center text-mute py-20">식물을 불러오는 중...</p>}
-
-        {status === "error" && (
-           <div className="text-center py-20">
-            <p className="text-rose font-semibold">식물 목록을 불러오지 못했습니다.</p>
-            <p className="text-sm text-mute mt-1">{error}</p>
-            <button onClick={load} className="mt-4 rounded-full bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-semibold">다시 시도</button>
-          </div>
-        )}
-
-        {status === "ready" && (
+        {!currentUser ? (
+          <Landing onEnter={enter}/>
+        ) : (
           <>
-            {view === "garden" && <Garden plants={plants} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
-            {view === "schedule" && <Schedule plants={plants} onOpen={open} onWater={water} />}
-            {view === "plant" && current && <Plant plant={current} onUpdate={update} onWater={water} onBack={() => go("garden")} />}
+            {saveError && (
+              <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-rose/10 text-rose px-4 py-3 text-sm">
+                <span>{saveError}</span>
+                <button onClick={() => setSaveError("")} className="font-semibold">닫기</button>
+              </div>
+            )}
+            {status === "loading" && <p className="text-center text-mute py-20">식물을 불러오는 중...</p>}
+
+            {status === "error" && (
+              <div className="text-center py-20">
+                <p className="text-rose font-semibold">식물 목록을 불러오지 못했습니다.</p>
+                <p className="text-sm text-mute mt-1">{error}</p>
+                <div className="mt-4 flex justify-center gap-2">
+                  <button onClick={load} className="rounded-full bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-semibold">다시 시도</button>
+                  <button onClick={leave} className="rounded-full border border-line px-5 py-2.5 text-sm font-medium text-mute hover:text-ink">사용자 바꾸기</button>
+                </div>
+              </div>
+            )}
+
+            {status === "ready" && (
+              <>
+                {view === "garden" && <Garden plants={plants} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
+                {view === "schedule" && <Schedule plants={plants} onOpen={open} onWater={water} />}
+                {view === "plant" && current && <Plant plant={current} onUpdate={update} onWater={water} onBack={() => go("garden")} />}
+              </>
+            )}
           </>
         )}
       </main>
@@ -159,7 +201,7 @@ export default function App() {
         </div>
       </footer>
 
-      {adding && <AddPlant onClose={() => setAdding(false)} onAdd={add} />}
+      {currentUser && adding && <AddPlant onClose={() => setAdding(false)} onAdd={add} />}
     </div>
   );
 }
