@@ -201,8 +201,7 @@ export default function App() {
         </div>
       </footer>
 
-      {adding && <AddPlant onClose={() => setAdding(false)} onAdd={add} />}
+      {currentUser && adding && <AddPlant onClose={() => setAdding(false)} onAdd={add} />}
     </div>
   );
 }
-{currentUser && adding && < onClose={() => setAdding(false)} onAdd={add} />}
