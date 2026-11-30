@@ -13,12 +13,25 @@ async function request(path, options){
     return response.json();
 }
 
-export function fetchPlants(){
-    return request("/plants");
+// 사용자
+export function fetchUsers(){
+    return request("/users");
 }
 
-export function createPlant(plant){
-    return request("/plants", {
+export function createUser(user){
+    return request("/users", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(user),
+    });
+}
+
+export function fetchPlants(userId){
+    return request(`/users/${userId}/plants`);
+}
+
+export function createPlant(userId, plant){
+    return request(`/users/${userId}/plants`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(plant),
@@ -26,7 +39,7 @@ export function createPlant(plant){
 }
 
 export function updatePlant(plant){
-    return request(`/plants/${plant.id}`, {
+    return request(`/users/${plant.userId}/plants/${plant.id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(plant),
