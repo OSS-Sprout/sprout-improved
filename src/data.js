@@ -9,4 +9,4 @@ export const DIFFICULTY = {
   moderate: { label: "Moderate", color: "#c47a4e" },
   fussy:    { label: "Fussy", color: "#b1442f" },
 };
-export const ROOMS = ["Living room", "Bedroom", "Kitchen", "Office", "Bathroom"];
+export const ROOMS = ["Living room", "Bedroom", "Kitchen", "Office", "Bathroom", "Garden"];
