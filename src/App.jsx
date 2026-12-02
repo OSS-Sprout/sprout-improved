@@ -6,6 +6,7 @@ import Garden from "./views/Garden.jsx";
 import Plant from "./views/Plant.jsx";
 import Schedule from "./views/Schedule.jsx";
 import Landing from "./views/Landing.jsx";
+import { fetchWeather } from "./weather.js";
 
 const USER_KEY = "sprout_user_v1";
 
@@ -104,6 +105,8 @@ export default function App() {
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [weather, setWeather] = useState(null);
+  useEffect(() => {fetchWeather().then(setWeather);}, []);
 
   // 로딩 상태 점 개수
   const [loadingDots, setLoadingDots] = useState(0);
@@ -251,9 +254,9 @@ export default function App() {
 
             {status === "ready" && (
               <>
-                {view === "garden" && <Garden plants={plants} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
-                {view === "schedule" && <Schedule plants={plants} onOpen={open} onWater={water} />}
-                {view === "plant" && current && <Plant plant={current} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
+                {view === "garden" && <Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
+                {view === "schedule" && <Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} />}
+                {view === "plant" && current && <Plant plant={current} weather = {weather} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
               </>
             )}
           </>
@@ -263,6 +266,7 @@ export default function App() {
       <footer className="border-t border-line mt-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 text-sm text-mute flex flex-wrap justify-between gap-2">
           <span className="font-display">Sprout — keep every plant thriving.</span>
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="hover:text-ink">Weather data by Open-Meteo.com</a>
         </div>
       </footer>
 
