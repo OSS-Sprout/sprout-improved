@@ -3,7 +3,7 @@ import { Img, Eyebrow, Badge, Bar, DuePill } from "../components/ui.jsx";
 import { LIGHT, DIFFICULTY } from "../data.js";
 import { img, careOf, relDay, fmtDate } from "../lib.js";
 
-export default function Plant({ plant, onUpdate, onWater, onBack }) {
+export default function Plant({ plant, onUpdate, onWater, onBack, onEdit, onDelete }) {
   const [note, setNote] = useState(plant.note || "");
   const [saved, setSaved] = useState(false);
   useEffect(() => { setNote(plant.note || ""); }, [plant.id]);
@@ -24,6 +24,8 @@ export default function Plant({ plant, onUpdate, onWater, onBack }) {
         <div className="md:sticky md:top-24">
           <Img src={img(plant.kw, plant.seed, 900, 1000)} alt={plant.species} ratio="9 / 10" className="rounded-5xl shadow-lift" />
           <button onClick={() => onWater(plant)} className="mt-4 w-full rounded-full bg-brand-600 hover:bg-brand-700 text-paper py-3.5 font-semibold text-lg transition-colors shadow-soft">💧 Water now</button>
+          <button onClick={() => onEdit(plant)} className="mt-4 w-full rounded-full bg-gray-300 hover:bg-gray-400 text-black py-3.5 font-semibold text-lg transition-colors shadow-soft">✎ Edit Plant</button>
+          <button onClick={() => onDelete(plant)} className="mt-5 w-full rounded-full bg-red-600 hover:bg-red-700 text-white py-3.5 font-semibold text-lg transition-colors shadow-soft">⌦ Delete Plant</button>
         </div>
 
         {/* info */}

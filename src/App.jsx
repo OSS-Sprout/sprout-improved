@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { todayISO, waterPlant } from "./lib.js";
-import { fetchPlants, createPlant, updatePlant } from "./api.js";
+import { fetchPlants, createPlant, updatePlant, deletePlant } from "./api.js";
 import { ROOMS, LIGHT, DIFFICULTY } from "./data.js";
 import Garden from "./views/Garden.jsx";
 import Plant from "./views/Plant.jsx";
@@ -28,24 +28,45 @@ function useScrolled() {
   return s;
 }
 
-function AddPlant({ onClose, onAdd }) {
-  const [f, setF] = useState({ name: "", species: "", room: ROOMS[0], waterEvery: 7, light: "bright", difficulty: "easy", humidity: "Average" });
-  const submit = (e) => {
+function AddPlant({ onClose, onSave, plant = null }) {
+  const [f, setF] = useState(() => ({
+    name: plant?.name ?? "",
+    species: plant?.species ?? "",
+    room: plant?.room ?? ROOMS[0],
+    waterEvery: plant?.waterEvery ?? 7,
+    light: plant?.light ?? "bright",
+    difficulty: plant?.difficulty ?? "easy",
+    humidity: plant?.humidity ?? "Average"
+  }));
+
+  const submit = async (e) => {
     e.preventDefault();
     if (!f.name.trim()) return;
     const species = f.species.trim() || "Houseplant";
-    onAdd({
-      name: f.name.trim(), species, room: f.room,
-      kw: species.toLowerCase().replace(/\s+/g, "-") + ",plant", seed: Math.floor(Math.random() * 90) + 1,
-      waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
-      lastWatered: todayISO(), log: [todayISO()], note: "", tips: [],
-    });
-    onClose();
+
+    // plant가 있을 때 (수정 시)
+    if(plant) {
+      const success = await onSave({
+        ...plant,
+        name: f.name.trim(), species, room: f.room,
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty
+      });
+
+      if (success) onClose();
+    } else {
+      const success = await onSave({
+        name: f.name.trim(), species, room: f.room,
+        kw: species.toLowerCase().replace(/\s+/g, "-") + ",plant", seed: Math.floor(Math.random() * 90) + 1,
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        lastWatered: todayISO(), log: [todayISO()], note: "", tips: [],
+      });
+      if(success) onClose();
+    }
   };
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-ink/40 backdrop-blur-sm" onClick={onClose}>
       <form onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-md bg-card rounded-4xl p-7 shadow-lift animate-fadeUp">
-        <h2 className="font-display text-2xl font-extrabold">Add a plant</h2>
+        <h2 className="font-display text-2xl font-extrabold">{plant ? "Edit Plant" : "Add a plant"}</h2>
         <p className="text-sm text-mute mt-1 mb-5">Welcome a new green friend to the garden.</p>
         <div className="space-y-3">
           <input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Nickname (e.g. Monty)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
@@ -61,7 +82,7 @@ function AddPlant({ onClose, onAdd }) {
         </div>
         <div className="flex gap-2 mt-6">
           <button type="button" onClick={onClose} className="flex-1 rounded-full border border-line py-2.5 text-sm font-medium text-mute hover:text-ink">Cancel</button>
-          <button className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors">Add to garden</button>
+          <button className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors">{plant ? "Save changes" : "Add to garden"}</button>
         </div>
       </form>
     </div>
@@ -70,6 +91,7 @@ function AddPlant({ onClose, onAdd }) {
 
 export default function App() {
   const [plants, setPlants] = useState([]);
+  const [editingPlant, setEditingPlant] = useState(null);
   const [view, setView] = useState("garden");
   const [currentId, setCurrentId] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -81,6 +103,21 @@ export default function App() {
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  // 로딩 상태 점 개수
+  const [loadingDots, setLoadingDots] = useState(0);
+  useEffect(() => {
+    if (!isSaving) {
+      setLoadingDots(0);
+      return;
+    }
+    const interval = setInterval(() => {
+      setLoadingDots((prev) => (prev + 1) % 4);
+    }, 200);
+    return () => clearInterval(interval);
+  }, [isSaving]);
+
 
   // 1. 목록 불러오기 GET
   const load = async() => {
@@ -99,11 +136,16 @@ export default function App() {
 
   // 2. 수정 저장 (PUT)
   const update = async(plant) => {
+    setIsSaving(true);
     try{
       const saved = await updatePlant(plant);
       setPlants((prev) => prev.map((p) => (p.id === saved.id ? saved : p)));
+      return true;
     } catch(e){
       setSaveError(`저장에 실패했습니다: ${e.message}`);
+      return false;
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -112,11 +154,34 @@ export default function App() {
 
   // 4. 식물 추가 (POST)
   const add = async(plant) => {
+    setIsSaving(true);
     try{
       const created = await createPlant(currentUser.id, plant);
       setPlants((prev) => [created, ...prev]);
+      return true;
     } catch(e){
       setSaveError(`식물 추가에 실패했습니다: ${e.message}`);
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  // 5. 식물 삭제
+  const remove = async(plant) => {
+    if(!window.confirm(`정말 ${plant.name}을(를) 삭제하시겠습니까?`)) return
+
+    setIsSaving(true);
+    try {
+      await deletePlant(plant);
+      setPlants((prev) => prev.filter((p) => p.id !== plant.id));
+
+      setCurrentId(null);
+      setView("garden");
+    } catch(e) {
+      setSaveError(`삭제에 실패했습니다: ${e.message}`);
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -188,7 +253,7 @@ export default function App() {
               <>
                 {view === "garden" && <Garden plants={plants} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
                 {view === "schedule" && <Schedule plants={plants} onOpen={open} onWater={water} />}
-                {view === "plant" && current && <Plant plant={current} onUpdate={update} onWater={water} onBack={() => go("garden")} />}
+                {view === "plant" && current && <Plant plant={current} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
               </>
             )}
           </>
@@ -201,7 +266,17 @@ export default function App() {
         </div>
       </footer>
 
-      {currentUser && adding && <AddPlant onClose={() => setAdding(false)} onAdd={add} />}
+      {isSaving && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl p-8 flex flex-col items-center shadow-xl">
+            <div className="text-6xl animate-pulse"> 🌿 </div>
+            <p className="mt-5 font-semibold text-gray-800 text-lg"> 처리 중 입니다{".".repeat(loadingDots)} </p>
+          </div>
+        </div>
+      )}
+
+      {currentUser && adding && (<AddPlant onClose={() => setAdding(false)} onSave={add} />)}
+      {currentUser && editingPlant && (<AddPlant key={editingPlant.id} plant={editingPlant} onClose={() => setEditingPlant(null)} onSave={update} /> )}
     </div>
   );
 }
