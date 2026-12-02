@@ -3,14 +3,14 @@ import { Img, Eyebrow, Badge, Bar, DuePill } from "../components/ui.jsx";
 import { LIGHT, DIFFICULTY } from "../data.js";
 import { img, careOf, relDay, fmtDate } from "../lib.js";
 
-export default function Plant({ plant, onUpdate, onWater, onBack }) {
+export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdit, onDelete }) {
   const [note, setNote] = useState(plant.note || "");
   const [saved, setSaved] = useState(false);
   useEffect(() => { setNote(plant.note || ""); }, [plant.id]);
 
-  const c = careOf(plant);
-  const daysSince = plant.waterEvery - c.daysUntil;
-  const thirst = Math.min(100, Math.max(0, Math.round((daysSince / plant.waterEvery) * 100)));
+  const c = careOf(plant, weather);
+  const daysSince = c.interval - c.daysUntil;
+  const thirst = Math.min(100, Math.max(0, Math.round((daysSince / c.interval) * 100)));
   const diff = DIFFICULTY[plant.difficulty] || DIFFICULTY.easy;
   const light = LIGHT[plant.light] || LIGHT.bright;
   const saveNote = () => { onUpdate({ ...plant, note }); setSaved(true); setTimeout(() => setSaved(false), 1500); };
@@ -24,6 +24,8 @@ export default function Plant({ plant, onUpdate, onWater, onBack }) {
         <div className="md:sticky md:top-24">
           <Img src={img(plant.kw, plant.seed, 900, 1000)} alt={plant.species} ratio="9 / 10" className="rounded-5xl shadow-lift" />
           <button onClick={() => onWater(plant)} className="mt-4 w-full rounded-full bg-brand-600 hover:bg-brand-700 text-paper py-3.5 font-semibold text-lg transition-colors shadow-soft">💧 Water now</button>
+          <button onClick={() => onEdit(plant)} className="mt-4 w-full rounded-full bg-gray-300 hover:bg-gray-400 text-black py-3.5 font-semibold text-lg transition-colors shadow-soft">✎ Edit Plant</button>
+          <button onClick={() => onDelete(plant)} className="mt-5 w-full rounded-full bg-red-600 hover:bg-red-700 text-white py-3.5 font-semibold text-lg transition-colors shadow-soft">⌦ Delete Plant</button>
         </div>
 
         {/* info */}
@@ -47,11 +49,12 @@ export default function Plant({ plant, onUpdate, onWater, onBack }) {
 
           {/* care facts */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-            <Fact k="Water" v={`Every ${plant.waterEvery}d`} icon="💧" />
+            <Fact k="Water" v={c.interval === plant.waterEvery ? `Every ${plant.waterEvery}d` : `${plant.waterEvery}d → ${c.interval}d`} icon="💧" />
             <Fact k="Light" v={light.label} icon={light.icon} />
             <Fact k="Humidity" v={plant.humidity} icon="💨" />
             <Fact k="Care" v={diff.label} dot={diff.color} />
           </div>
+          {c.reason && <p className="text-sm text-mute mt-3">날씨 보정: {c.reason}</p>}
 
           {/* tips */}
           {plant.tips?.length > 0 && (

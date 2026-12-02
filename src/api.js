@@ -52,3 +52,9 @@ export function updatePlant(plant){
         body: JSON.stringify(plant),
     });
 }
+
+export function deletePlant(plant) {
+    return request(`/users/${plant.userId}/plants/${plant.id}`, {
+        method: "DELETE",
+    })
+}
