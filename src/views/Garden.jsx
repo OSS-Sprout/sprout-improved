@@ -34,6 +34,24 @@ function MiniStat({ n, label, tone = "" }) {
   );
 }
 
+function WeatherCard({ weather }) {
+  if (!weather) return null; // 아직 불러오는 중
+  if (weather.source === "default") {
+    return <div className="bg-card border border-line rounded-4xl px-5 py-4 text-sm text-mute">날씨를 불러오지 못해 원래 물 주기로 계산하고 있어요.</div>;
+  }
+  const { current, today, tomorrow } = weather;
+  return (
+    <div className="bg-card border border-line rounded-4xl px-5 py-4 shadow-soft">
+      <div className="text-xs uppercase tracking-wider text-mute">한동대학교 날씨</div>
+      <div className="font-display text-3xl font-extrabold leading-none mt-1.5">{current.temp ?? "-"}°C</div>
+      <div className="text-sm text-mute mt-2">
+        오늘 비 {today.rainSum ?? 0}mm ({today.rainProb ?? 0}%) · 내일 비 {tomorrow.rainSum ?? 0}mm ({tomorrow.rainProb ?? 0}%)
+      </div>
+      <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="inline-block text-xs text-mute underline mt-2">Weather data by Open-Meteo.com</a>
+    </div>
+  );
+}
+
 export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
   const s = gardenStats(plants, weather);
   const due = plants.filter((p) => careOf(p, weather).due).sort((a, b) => careOf(a, weather).daysUntil - careOf(b, weather).daysUntil);
@@ -69,6 +87,8 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
           )}
         </section>
       </Reveal>
+
+      <WeatherCard weather={weather} />
 
       {/* stats */}
       <div className="grid grid-cols-3 gap-4">

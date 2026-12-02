@@ -266,6 +266,7 @@ export default function App() {
       <footer className="border-t border-line mt-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 text-sm text-mute flex flex-wrap justify-between gap-2">
           <span className="font-display">Sprout — keep every plant thriving.</span>
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="hover:text-ink">Weather data by Open-Meteo.com</a>
         </div>
       </footer>
 
