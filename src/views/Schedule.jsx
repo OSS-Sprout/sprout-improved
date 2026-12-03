@@ -1,11 +1,11 @@
 import { Img, Eyebrow, DuePill, Reveal } from "../components/ui.jsx";
-import { img, careOf, relDay, bucketBySchedule, gardenStats } from "../lib.js";
+import { careOf, relDay, bucketBySchedule, gardenStats } from "../lib.js";
 
 function Row({ plant, weather, onOpen, onWater }) {
   const c = careOf(plant, weather);
   return (
     <div className="flex items-center gap-4 bg-card border border-line rounded-2xl p-3 shadow-soft">
-      <button onClick={() => onOpen(plant)} className="shrink-0"><Img src={img(plant.kw, plant.seed, 140, 140)} alt="" className="w-14 h-14 rounded-xl" /></button>
+      <button onClick={() => onOpen(plant)} className="shrink-0"><Img src={plant.imageUrl} alt="" className="w-14 h-14 rounded-xl" /></button>
       <button onClick={() => onOpen(plant)} className="flex-1 text-left min-w-0">
         <div className="font-semibold truncate">{plant.name} <span className="text-mute font-normal">· {plant.species}</span></div>
         <div className="text-sm text-mute truncate">{plant.room} · every {c.interval} days</div>

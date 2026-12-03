@@ -1,12 +1,12 @@
 import { Img, Eyebrow, Badge, DuePill, Reveal } from "../components/ui.jsx";
-import { img, careOf, relDay, gardenStats } from "../lib.js";
+import { careOf, relDay, gardenStats } from "../lib.js";
 
 export function PlantCard({ plant, weather, onOpen, onWater }) {
   const c = careOf(plant, weather);
   return (
     <div className="group rounded-4xl overflow-hidden bg-card border border-line shadow-soft lift">
       <button onClick={() => onOpen(plant)} className="block w-full text-left">
-        <Img src={img(plant.kw, plant.seed, 700, 580)} alt={plant.species} ratio="5 / 4" />
+        <Img src={plant.imageUrl} alt={plant.species} ratio="5 / 4" />
       </button>
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
@@ -69,7 +69,7 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-7">
                 {due.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 bg-white/10 backdrop-blur rounded-2xl p-2.5 pr-3">
-                    <button onClick={() => onOpen(p)}><Img src={img(p.kw, p.seed, 120, 120)} alt="" className="w-12 h-12 rounded-xl shrink-0" /></button>
+                    <button onClick={() => onOpen(p)}><Img src={p.imageUrl} alt="" className="w-12 h-12 rounded-xl shrink-0" /></button>
                     <button onClick={() => onOpen(p)} className="flex-1 min-w-0 text-left">
                       <div className="font-semibold text-paper truncate">{p.name}</div>
                       <div className="text-xs text-brand-100/80 truncate">{p.species}</div>
