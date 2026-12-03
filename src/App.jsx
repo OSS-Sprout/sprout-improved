@@ -9,6 +9,22 @@ import Landing from "./views/Landing.jsx";
 
 const USER_KEY = "sprout_user_v1";
 
+const getUndoKey = (userId) => `sprout_undo_watering_${userId}`;
+
+function loadUndoRecord(userId) {
+  if(!userId) return;
+
+  try {
+    return JSON.parse(localStorage.getUndoKey(userId));
+  } catch {
+    return {};
+  }
+}
+
+function isUndoAble(record, today) {
+  return record?.wateredDate === today;
+}
+
 function loadSavedUser(){
   try{
     const raw = localStorage.getItem(USER_KEY);
@@ -98,6 +114,9 @@ export default function App() {
   const scrolled = useScrolled();
 
   const [currentUser, setCurrentUser] = useState(loadSavedUser); // {id, name} 또는 null 저장
+
+  const [undoRecord, setUndoRecord] = useState({});
+  const [today, setToday] = useState(todayISO);
 
   // 서버 통신 상태
   const [status, setStatus] = useState("loading");
@@ -199,6 +218,13 @@ export default function App() {
     setAdding(false);
     setSaveError("");
   };
+
+  useEffect(() => {
+
+  },[currentUser?.id]);
+  useEffect(() => {
+    const interval = setInterval(() => setToday(todayISO));
+  }, [])
 
   const open = (plant) => { setCurrentId(plant.id); setView("plant"); window.scrollTo(0, 0); };
   const go = (v) => { setView(v); window.scrollTo(0, 0); };
