@@ -13,11 +13,12 @@ const USER_KEY = "sprout_user_v1";
 
 const getUndoKey = (userId) => `sprout_undo_watering_${userId}`;
 
+// 사용자에 따른 Undo 기록을 불러오기
 function loadUndoRecord(userId) {
-  if(!userId) return;
+  if(!userId) return {};
 
   try {
-    return JSON.parse(localStorage.getUndoKey(userId));
+    return JSON.parse(localStorage.getItem(getUndoKey(userId)) ?? "{}");
   } catch {
     return {};
   }
@@ -185,7 +186,48 @@ export default function App() {
   }
 
   // 3. 물 주기: 물 준 상태로 바꾼 후에 2로 저장
-  const water = (plant) => update(waterPlant(plant));
+  // 물 주면 Undo를 할 수 있도록 이전 상태 저장
+  const water = async (plant) => {
+    const prev = {
+      lastWatered: plant.lastWatered,
+      log: [...(plant.log ?? [])]
+    };
+    const wateredPlant = waterPlant(plant);
+    const success = await update(wateredPlant);
+
+    if(success) {
+      const records = loadUndoRecord(currentUser?.id);
+      records[plant.id] = {...prev, wateredDate: wateredPlant.lastWatered}
+      saveUndoRecord(records);
+    };
+    return success;
+  };
+
+  // 물 주기 취소
+  const undoWater = async (plant) => {
+    if(!currentUser?.id) return false;
+
+    const records = loadUndoRecord(currentUser.id);
+    const record = records[plant.id];
+
+    if(!isUndoAble(record, today)) return false;
+    const restoredPlant = {
+      ...plant, 
+      lastWatered: record.lastWatered, 
+      log: [...(record.log ?? [])]};
+
+      const success = await update(restoredPlant);
+
+      if(success) {
+        delete records[plant.id];
+        saveUndoRecord(records);
+      }
+      return success;
+  }
+  
+  const canUndoWater = (plant) => {
+    return isUndoAble(undoRecord[plant.id], today);
+  }
 
   // 4. 식물 추가 (POST)
   const add = async(plant) => {
@@ -211,6 +253,10 @@ export default function App() {
       await deletePlant(plant);
       setPlants((prev) => prev.filter((p) => p.id !== plant.id));
 
+      const records = loadUndoRecord(currentUser?.id);
+      delete records[plant.id];
+      saveUndoRecord(records);
+
       setCurrentId(null);
       setView("garden");
     } catch(e) {
@@ -233,14 +279,31 @@ export default function App() {
     setCurrentId(null);
     setAdding(false);
     setSaveError("");
+    setUndoRecord({});
   };
 
+  // 사용자마다 Undo기록을 관리함
   useEffect(() => {
-
+    setUndoRecord(loadUndoRecord(currentUser?.id));
   },[currentUser?.id]);
+
+  // 1분 마다 날짜를 확인하고 달라지면 리렌더링
   useEffect(() => {
-    const interval = setInterval(() => setToday(todayISO));
-  }, [])
+    const interval = setInterval(() => {
+      setToday(todayISO());
+    }, 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const saveUndoRecord = (records) => {
+    setUndoRecord(records);
+
+    try {
+      if(currentUser?.id) {
+        localStorage.setItem(getUndoKey(currentUser.id), JSON.stringify(records));
+      }
+    } catch {}
+  }
 
   const open = (plant) => { setCurrentId(plant.id); setView("plant"); window.scrollTo(0, 0); };
   const go = (v) => { setView(v); window.scrollTo(0, 0); };
@@ -293,9 +356,9 @@ export default function App() {
 
             {status === "ready" && (
               <>
-                {view === "garden" && <Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
-                {view === "schedule" && <Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} />}
-                {view === "plant" && current && <Plant plant={current} weather = {weather} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
+                {view === "garden" && <Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} onUndoWater={undoWater} canUndoWater={canUndoWater} />}
+                {view === "schedule" && <Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} onUndoWater={undoWater} canUndoWater={canUndoWater} />}
+                {view === "plant" && current && <Plant plant={current} weather = {weather} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} onUndoWater={undoWater} canUndoWater={canUndoWater}/>}
               </>
             )}
           </>

@@ -3,7 +3,7 @@ import { Img, Eyebrow, Badge, Bar, DuePill } from "../components/ui.jsx";
 import { LIGHT, DIFFICULTY } from "../data.js";
 import { careOf, relDay, fmtDate } from "../lib.js";
 
-export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdit, onDelete }) {
+export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdit, onDelete, onUndoWater, canUndoWater }) {
   const [note, setNote] = useState(plant.note || "");
   const [saved, setSaved] = useState(false);
   useEffect(() => { setNote(plant.note || ""); }, [plant.id]);
@@ -23,7 +23,7 @@ export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdi
         {/* photo */}
         <div className="md:sticky md:top-24">
           <Img src={plant.imageUrl} alt={plant.species} ratio="9 / 10" className="rounded-5xl shadow-lift" />
-          <button onClick={() => onWater(plant)} className="mt-4 w-full rounded-full bg-brand-600 hover:bg-brand-700 text-paper py-3.5 font-semibold text-lg transition-colors shadow-soft">💧 Water now</button>
+          <button onClick={() => canUndoWater(plant) ? onUndoWater(plant): onWater(plant)} className="mt-4 w-full rounded-full bg-brand-600 hover:bg-brand-700 text-paper py-3.5 font-semibold text-lg transition-colors shadow-soft">{canUndoWater(plant) ? "↩︎ Undo" : "💧 Water now"}</button>
           <button onClick={() => onEdit(plant)} className="mt-4 w-full rounded-full bg-gray-300 hover:bg-gray-400 text-black py-3.5 font-semibold text-lg transition-colors shadow-soft">✎ Edit Plant</button>
           <button onClick={() => onDelete(plant)} className="mt-5 w-full rounded-full bg-red-600 hover:bg-red-700 text-white py-3.5 font-semibold text-lg transition-colors shadow-soft">⌦ Delete Plant</button>
         </div>

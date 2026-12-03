@@ -1,7 +1,7 @@
 import { Img, Eyebrow, Badge, DuePill, Reveal } from "../components/ui.jsx";
 import { careOf, relDay, gardenStats } from "../lib.js";
 
-export function PlantCard({ plant, weather, onOpen, onWater }) {
+export function PlantCard({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
   const c = careOf(plant, weather);
   return (
     <div className="group rounded-4xl overflow-hidden bg-card border border-line shadow-soft lift">
@@ -18,7 +18,7 @@ export function PlantCard({ plant, weather, onOpen, onWater }) {
         </div>
         <div className="flex items-center justify-between mt-3.5">
           <Badge icon="📍">{plant.room}</Badge>
-          <button onClick={() => onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors">💧 Water</button>
+          <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors">{canUndoWater(plant) ? "↩︎ Undo" : "💧 Water"}</button>
         </div>
       </div>
     </div>
@@ -52,7 +52,7 @@ function WeatherCard({ weather }) {
   );
 }
 
-export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
+export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndoWater, canUndoWater}) {
   const s = gardenStats(plants, weather);
   const due = plants.filter((p) => careOf(p, weather).due).sort((a, b) => careOf(a, weather).daysUntil - careOf(b, weather).daysUntil);
 
@@ -74,7 +74,7 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
                       <div className="font-semibold text-paper truncate">{p.name}</div>
                       <div className="text-xs text-brand-100/80 truncate">{p.species}</div>
                     </button>
-                    <button onClick={() => onWater(p)} className="rounded-full bg-paper text-brand-700 px-3 py-1.5 text-sm font-bold hover:bg-white transition-colors">💧</button>
+                    <button onClick={() => canUndoWater(p) ? onUndoWater(p) : onWater(p)} className="rounded-full bg-paper text-brand-700 px-3 py-1.5 text-sm font-bold hover:bg-white transition-colors">{canUndoWater(p) ? "↩︎" : "💧"}</button>
                   </div>
                 ))}
               </div>
@@ -104,7 +104,7 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
           <button onClick={onAdd} className="bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {plants.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.04}><PlantCard plant={p} weather={weather} onOpen={onOpen} onWater={onWater} /></Reveal>)}
+          {plants.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.04}><PlantCard plant={p} weather={weather} onOpen={onOpen} onWater={onWater} onUndoWater={onUndoWater} canUndoWater={canUndoWater} /></Reveal>)}
         </div>
       </section>
     </div>
