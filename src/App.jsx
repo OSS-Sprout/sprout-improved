@@ -6,6 +6,8 @@ import Garden from "./views/Garden.jsx";
 import Plant from "./views/Plant.jsx";
 import Schedule from "./views/Schedule.jsx";
 import Landing from "./views/Landing.jsx";
+import { fetchWeather } from "./weather.js";
+import { findPlantPhoto } from "./api.js";
 
 const USER_KEY = "sprout_user_v1";
 
@@ -54,18 +56,30 @@ function AddPlant({ onClose, onSave, plant = null }) {
     difficulty: plant?.difficulty ?? "easy",
     humidity: plant?.humidity ?? "Average"
   }));
+  const [finding, setFinding] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
     if (!f.name.trim()) return;
     const species = f.species.trim() || "Houseplant";
+    // 사진: 새 식물이거나, 종 이름이 바뀌었거나, 아직 사진이 없을 때만 위키백과 검색
+    // 종 이름을 비우면 "Houseplant"가 되는데, 이걸로 검색하면 모든 식물에 같은 사진이 붙으니 검색하지 않음
+    const query = species === "Houseplant" ? "" : species;
+    const needPhoto = !plant || species !== plant.species || !plant.imageUrl;
+    let imageUrl = plant?.imageUrl ?? "";
+    if(needPhoto){
+      setFinding(true);
+      imageUrl = query ? await findPlantPhoto(query) : "";
+      setFinding(false);
+    }
 
     // plant가 있을 때 (수정 시)
     if(plant) {
       const success = await onSave({
         ...plant,
         name: f.name.trim(), species, room: f.room,
-        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        imageUrl,
       });
 
       if (success) onClose();
@@ -74,7 +88,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
         name: f.name.trim(), species, room: f.room,
         kw: species.toLowerCase().replace(/\s+/g, "-") + ",plant", seed: Math.floor(Math.random() * 90) + 1,
         waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
-        lastWatered: todayISO(), log: [todayISO()], note: "", tips: [],
+        lastWatered: todayISO(), log: [todayISO()], imageUrl, note: "", tips: [],
       });
       if(success) onClose();
     }
@@ -98,7 +112,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
         </div>
         <div className="flex gap-2 mt-6">
           <button type="button" onClick={onClose} className="flex-1 rounded-full border border-line py-2.5 text-sm font-medium text-mute hover:text-ink">Cancel</button>
-          <button className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors">{plant ? "Save changes" : "Add to garden"}</button>
+          <button disabled={finding} className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors disabled:opacity-60">{finding ? "사진 찾는 중…" : plant ? "Save changes" : "Add to garden"}</button>
         </div>
       </form>
     </div>
@@ -123,6 +137,8 @@ export default function App() {
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [weather, setWeather] = useState(null);
+  useEffect(() => {fetchWeather().then(setWeather);}, []);
 
   // 로딩 상태 점 개수
   const [loadingDots, setLoadingDots] = useState(0);
@@ -277,9 +293,9 @@ export default function App() {
 
             {status === "ready" && (
               <>
-                {view === "garden" && <Garden plants={plants} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
-                {view === "schedule" && <Schedule plants={plants} onOpen={open} onWater={water} />}
-                {view === "plant" && current && <Plant plant={current} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
+                {view === "garden" && <Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
+                {view === "schedule" && <Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} />}
+                {view === "plant" && current && <Plant plant={current} weather = {weather} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
               </>
             )}
           </>
@@ -289,6 +305,8 @@ export default function App() {
       <footer className="border-t border-line mt-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 text-sm text-mute flex flex-wrap justify-between gap-2">
           <span className="font-display">Sprout — keep every plant thriving.</span>
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="hover:text-ink">Weather data by Open-Meteo.com</a>
+          <a href="https://www.wikipedia.org/" target="_blank" rel="noreferrer" className="hover:text-ink">Plant photos from Wikipedia</a>
         </div>
       </footer>
 

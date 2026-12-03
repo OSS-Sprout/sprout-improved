@@ -1,12 +1,12 @@
 import { Img, Eyebrow, Badge, DuePill, Reveal } from "../components/ui.jsx";
-import { img, careOf, relDay, gardenStats } from "../lib.js";
+import { careOf, relDay, gardenStats } from "../lib.js";
 
-export function PlantCard({ plant, onOpen, onWater }) {
-  const c = careOf(plant);
+export function PlantCard({ plant, weather, onOpen, onWater }) {
+  const c = careOf(plant, weather);
   return (
     <div className="group rounded-4xl overflow-hidden bg-card border border-line shadow-soft lift">
       <button onClick={() => onOpen(plant)} className="block w-full text-left">
-        <Img src={img(plant.kw, plant.seed, 700, 580)} alt={plant.species} ratio="5 / 4" />
+        <Img src={plant.imageUrl} alt={plant.species} ratio="5 / 4" />
       </button>
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
@@ -34,9 +34,27 @@ function MiniStat({ n, label, tone = "" }) {
   );
 }
 
-export default function Garden({ plants, onOpen, onWater, onAdd }) {
-  const s = gardenStats(plants);
-  const due = plants.filter((p) => careOf(p).due).sort((a, b) => careOf(a).daysUntil - careOf(b).daysUntil);
+function WeatherCard({ weather }) {
+  if (!weather) return null; // 아직 불러오는 중
+  if (weather.source === "default") {
+    return <div className="bg-card border border-line rounded-4xl px-5 py-4 text-sm text-mute">날씨를 불러오지 못해 원래 물 주기로 계산하고 있어요.</div>;
+  }
+  const { current, today, tomorrow } = weather;
+  return (
+    <div className="bg-card border border-line rounded-4xl px-5 py-4 shadow-soft">
+      <div className="text-xs uppercase tracking-wider text-mute">한동대학교 날씨</div>
+      <div className="font-display text-3xl font-extrabold leading-none mt-1.5">{current.temp ?? "-"}°C</div>
+      <div className="text-sm text-mute mt-2">
+        오늘 비 {today.rainSum ?? 0}mm ({today.rainProb ?? 0}%) · 내일 비 {tomorrow.rainSum ?? 0}mm ({tomorrow.rainProb ?? 0}%)
+      </div>
+      <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="inline-block text-xs text-mute underline mt-2">Weather data by Open-Meteo.com</a>
+    </div>
+  );
+}
+
+export default function Garden({ plants, weather, onOpen, onWater, onAdd }) {
+  const s = gardenStats(plants, weather);
+  const due = plants.filter((p) => careOf(p, weather).due).sort((a, b) => careOf(a, weather).daysUntil - careOf(b, weather).daysUntil);
 
   return (
     <div className="space-y-12">
@@ -51,7 +69,7 @@ export default function Garden({ plants, onOpen, onWater, onAdd }) {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-7">
                 {due.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 bg-white/10 backdrop-blur rounded-2xl p-2.5 pr-3">
-                    <button onClick={() => onOpen(p)}><Img src={img(p.kw, p.seed, 120, 120)} alt="" className="w-12 h-12 rounded-xl shrink-0" /></button>
+                    <button onClick={() => onOpen(p)}><Img src={p.imageUrl} alt="" className="w-12 h-12 rounded-xl shrink-0" /></button>
                     <button onClick={() => onOpen(p)} className="flex-1 min-w-0 text-left">
                       <div className="font-semibold text-paper truncate">{p.name}</div>
                       <div className="text-xs text-brand-100/80 truncate">{p.species}</div>
@@ -70,6 +88,8 @@ export default function Garden({ plants, onOpen, onWater, onAdd }) {
         </section>
       </Reveal>
 
+      <WeatherCard weather={weather} />
+
       {/* stats */}
       <div className="grid grid-cols-3 gap-4">
         <MiniStat n={s.total} label="Plants" />
@@ -84,7 +104,7 @@ export default function Garden({ plants, onOpen, onWater, onAdd }) {
           <button onClick={onAdd} className="bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {plants.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.04}><PlantCard plant={p} onOpen={onOpen} onWater={onWater} /></Reveal>)}
+          {plants.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.04}><PlantCard plant={p} weather={weather} onOpen={onOpen} onWater={onWater} /></Reveal>)}
         </div>
       </section>
     </div>
