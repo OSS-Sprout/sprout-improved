@@ -17,10 +17,23 @@ export function Eyebrow({ children, className = "" }) {
 
 export function Img({ src, alt = "", className = "", ratio }) {
   const [on, setOn] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // 사진 주소가 바뀌었을 때만(종 이름 수정 등) 초기화. 처음 나타날 때는 초기화하지 않음
+  // (useEffect로 하면 캐시된 사진의 onLoad가 먼저 끝난 뒤 초기화돼서 사진이 투명하게 남음)
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) { setPrevSrc(src); setOn(false); setFailed(false); }
+  const showEmoji = !src || failed;
+
   return (
     <div className={`relative overflow-hidden bg-brand-100/60 ${className}`} style={ratio ? { aspectRatio: ratio } : undefined}>
-      <img src={src} alt={alt} loading="lazy" onLoad={() => setOn(true)}
-        className={`w-full h-full object-cover img-fade ${on ? "on" : ""}`} />
+      {showEmoji ? (
+        <svg viewBox="0 0 100 100" className="w-full h-full" role="img" aria-label={alt || "식물 사진 없음"}>
+          <text x="50" y="50" textAnchor="middle" dominantBaseline="central" fontSize="42">🪴</text>
+        </svg>
+      ) : (
+        <img src={src} alt={alt} loading="lazy" onLoad={() => setOn(true)} onError={() => setFailed(true)}
+          className={`w-full h-full object-cover img-fade ${on ? "on" : ""}`} />
+      )}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { THRESHOLD } from "./weather.js";
 
-export const img = (kw, seed, w = 800, h = 600) => `https://loremflickr.com/${w}/${h}/${kw}?lock=${seed}`;
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const DAY = 86400000;

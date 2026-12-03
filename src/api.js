@@ -58,3 +58,27 @@ export function deletePlant(plant) {
         method: "DELETE",
     })
 }
+// 식물 사진: 위키백과 문서의 대표 사진 주소 (키 필요 없음)
+// 한국어 → 영어 순서로 찾고, 못 찾으면 "" (오류를 던지지 않음 → 사진이 없어도 등록은 진행)
+const WIKI_LANGS = ["ko", "en"];
+
+export async function findPlantPhoto(name){
+    const title = name.trim().replace(/\s+/g, "_");
+    if(!title) return "";
+
+    for(const lang of WIKI_LANGS){
+        try{
+            const response = await fetch(
+                `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
+                { signal: AbortSignal.timeout(5000) }
+            );
+            if(!response.ok) continue;
+            const data = await response.json();
+            if(data.type === "disambiguation") continue;
+            if(data.thumbnail?.source) return data.thumbnail.source;
+        } catch {
+            // 네트워크 오류·5초 초과 → 다음 언어로
+        }
+    }
+    return "";
+}
