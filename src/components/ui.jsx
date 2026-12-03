@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useReveal } from "../lib.js";
 
 export function Reveal({ children, delay = 0, className = "" }) {
@@ -17,10 +17,21 @@ export function Eyebrow({ children, className = "" }) {
 
 export function Img({ src, alt = "", className = "", ratio }) {
   const [on, setOn] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // 사진 주소가 바뀌면(종 이름 수정 등) 다시 시도
+  useEffect(() => { setOn(false); setFailed(false); }, [src]);
+  const showEmoji = !src || failed;
+
   return (
     <div className={`relative overflow-hidden bg-brand-100/60 ${className}`} style={ratio ? { aspectRatio: ratio } : undefined}>
-      <img src={src} alt={alt} loading="lazy" onLoad={() => setOn(true)}
-        className={`w-full h-full object-cover img-fade ${on ? "on" : ""}`} />
+      {showEmoji ? (
+        <svg viewBox="0 0 100 100" className="w-full h-full" role="img" aria-label={alt || "식물 사진 없음"}>
+          <text x="50" y="50" textAnchor="middle" dominantBaseline="central" fontSize="42">🪴</text>
+        </svg>
+      ) : (
+        <img src={src} alt={alt} loading="lazy" onLoad={() => setOn(true)} onError={() => setFailed(true)}
+          className={`w-full h-full object-cover img-fade ${on ? "on" : ""}`} />
+      )}
     </div>
   );
 }
