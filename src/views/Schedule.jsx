@@ -1,7 +1,7 @@
 import { Img, Eyebrow, DuePill, Reveal } from "../components/ui.jsx";
 import { careOf, relDay, bucketBySchedule, gardenStats } from "../lib.js";
 
-function Row({ plant, weather, onOpen, onWater }) {
+function Row({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
   const c = careOf(plant, weather);
   return (
     <div className="flex items-center gap-4 bg-card border border-line rounded-2xl p-3 shadow-soft">
@@ -11,12 +11,12 @@ function Row({ plant, weather, onOpen, onWater }) {
         <div className="text-sm text-mute truncate">{plant.room} · every {c.interval} days</div>
       </button>
       <DuePill care={c} relDay={relDay} />
-      <button onClick={() => onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0">💧 Water</button>
+      <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0">{canUndoWater(plant) ? "↩︎ Undo" : "💧 Water"}</button>
     </div>
   );
 }
 
-function Section({ title, hint, plants, weather, onOpen, onWater, accent }) {
+function Section({ title, hint, plants, weather, onOpen, onWater, accent, onUndoWater, canUndoWater }) {
   if (!plants.length) return null;
   return (
     <Reveal>
@@ -27,14 +27,14 @@ function Section({ title, hint, plants, weather, onOpen, onWater, accent }) {
           {hint && <span className="text-sm text-mute ml-auto">{hint}</span>}
         </div>
         <div className="space-y-2.5">
-          {plants.map((p) => <Row key={p.id} plant={p} weather={weather} onOpen={onOpen} onWater={onWater} />)}
+          {plants.map((p) => <Row key={p.id} plant={p} weather={weather} onOpen={onOpen} onWater={onWater} onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>)}
         </div>
       </section>
     </Reveal>
   );
 }
 
-export default function Schedule({ plants, weather, onOpen, onWater }) {
+export default function Schedule({ plants, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
   const b = bucketBySchedule(plants, weather);
   const s = gardenStats(plants, weather);
 
@@ -63,10 +63,10 @@ export default function Schedule({ plants, weather, onOpen, onWater }) {
       )}
 
       <div className="space-y-9">
-        <Section title="Needs water now" hint="overdue & due today" plants={b.now} weather={weather} onOpen={onOpen} onWater={onWater} accent="#b1442f" />
-        <Section title="Tomorrow" plants={b.tomorrow} weather={weather} onOpen={onOpen} onWater={onWater} accent="#c47a4e" />
-        <Section title="This week" plants={b.week} weather={weather} onOpen={onOpen} onWater={onWater} accent="#e0b13c" />
-        <Section title="Later" plants={b.later} weather={weather} onOpen={onOpen} onWater={onWater} accent="#2f7d43" />
+        <Section title="Needs water now" hint="overdue & due today" plants={b.now} weather={weather} onOpen={onOpen} onWater={onWater} accent="#b1442f" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="Tomorrow" plants={b.tomorrow} weather={weather} onOpen={onOpen} onWater={onWater} accent="#c47a4e" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="This week" plants={b.week} weather={weather} onOpen={onOpen} onWater={onWater} accent="#e0b13c" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="Later" plants={b.later} weather={weather} onOpen={onOpen} onWater={onWater} accent="#2f7d43" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
       </div>
     </div>
   );
