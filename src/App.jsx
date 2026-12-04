@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Routes, Route, Link, NavLink, useParams, useNavigate, useLocation } from "react-router-dom";
 import { todayISO, waterPlant } from "./lib.js";
 import { fetchPlants, createPlant, updatePlant, deletePlant } from "./api.js";
 import { ROOMS, LIGHT, DIFFICULTY } from "./data.js";
@@ -7,8 +8,26 @@ import Plant from "./views/Plant.jsx";
 import Schedule from "./views/Schedule.jsx";
 import Landing from "./views/Landing.jsx";
 import { fetchWeather } from "./weather.js";
+import { findPlantPhoto } from "./api.js";
 
 const USER_KEY = "sprout_user_v1";
+
+const getUndoKey = (userId) => `sprout_undo_watering_${userId}`;
+
+// 사용자에 따른 Undo 기록을 불러오기
+function loadUndoRecord(userId) {
+  if(!userId) return {};
+
+  try {
+    return JSON.parse(localStorage.getItem(getUndoKey(userId)) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+function isUndoAble(record, today) {
+  return record?.wateredDate === today;
+}
 
 function loadSavedUser(){
   try{
@@ -39,18 +58,30 @@ function AddPlant({ onClose, onSave, plant = null }) {
     difficulty: plant?.difficulty ?? "easy",
     humidity: plant?.humidity ?? "Average"
   }));
+  const [finding, setFinding] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
     if (!f.name.trim()) return;
     const species = f.species.trim() || "Houseplant";
+    // 사진: 새 식물이거나, 종 이름이 바뀌었거나, 아직 사진이 없을 때만 위키백과 검색
+    // 종 이름을 비우면 "Houseplant"가 되는데, 이걸로 검색하면 모든 식물에 같은 사진이 붙으니 검색하지 않음
+    const query = species === "Houseplant" ? "" : species;
+    const needPhoto = !plant || species !== plant.species || !plant.imageUrl;
+    let imageUrl = plant?.imageUrl ?? "";
+    if(needPhoto){
+      setFinding(true);
+      imageUrl = query ? await findPlantPhoto(query) : "";
+      setFinding(false);
+    }
 
     // plant가 있을 때 (수정 시)
     if(plant) {
       const success = await onSave({
         ...plant,
         name: f.name.trim(), species, room: f.room,
-        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        imageUrl,
       });
 
       if (success) onClose();
@@ -59,7 +90,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
         name: f.name.trim(), species, room: f.room,
         kw: species.toLowerCase().replace(/\s+/g, "-") + ",plant", seed: Math.floor(Math.random() * 90) + 1,
         waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
-        lastWatered: todayISO(), log: [todayISO()], note: "", tips: [],
+        lastWatered: todayISO(), log: [todayISO()], imageUrl, note: "", tips: [],
       });
       if(success) onClose();
     }
@@ -83,22 +114,44 @@ function AddPlant({ onClose, onSave, plant = null }) {
         </div>
         <div className="flex gap-2 mt-6">
           <button type="button" onClick={onClose} className="flex-1 rounded-full border border-line py-2.5 text-sm font-medium text-mute hover:text-ink">Cancel</button>
-          <button className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors">{plant ? "Save changes" : "Add to garden"}</button>
+          <button disabled={finding} className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors disabled:opacity-60">{finding ? "사진 찾는 중…" : plant ? "Save changes" : "Add to garden"}</button>
         </div>
       </form>
     </div>
   );
 }
 
+// 404 화면
+function NotFound({ message = "페이지를 찾을 수 없습니다."}){
+  return(
+    <div className="text-center py-20">
+      <p className="font-semibold">{message}</p>
+      <Link to="/" className="inline-block mt-4 rounded-full bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-semibold">정원으로 가기</Link>
+    </div>
+  );
+}
+
+// 식물 상세 
+function PlantDetail({ plants, ...props }){
+  const {id} = useParams();
+  const plant = plants.find((p) => String(p.id) === id);
+  if(!plant)
+      return <NotFound message="식물을 찾을 수 없습니다."/>;
+  return <Plant plant={plant} {...props} />
+}
+
 export default function App() {
   const [plants, setPlants] = useState([]);
   const [editingPlant, setEditingPlant] = useState(null);
-  const [view, setView] = useState("garden");
-  const [currentId, setCurrentId] = useState(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [adding, setAdding] = useState(false);
   const scrolled = useScrolled();
 
   const [currentUser, setCurrentUser] = useState(loadSavedUser); // {id, name} 또는 null 저장
+
+  const [undoRecord, setUndoRecord] = useState({});
+  const [today, setToday] = useState(todayISO);
 
   // 서버 통신 상태
   const [status, setStatus] = useState("loading");
@@ -153,7 +206,48 @@ export default function App() {
   }
 
   // 3. 물 주기: 물 준 상태로 바꾼 후에 2로 저장
-  const water = (plant) => update(waterPlant(plant));
+  // 물 주면 Undo를 할 수 있도록 이전 상태 저장
+  const water = async (plant) => {
+    const prev = {
+      lastWatered: plant.lastWatered,
+      log: [...(plant.log ?? [])]
+    };
+    const wateredPlant = waterPlant(plant);
+    const success = await update(wateredPlant);
+
+    if(success) {
+      const records = loadUndoRecord(currentUser?.id);
+      records[plant.id] = {...prev, wateredDate: wateredPlant.lastWatered}
+      saveUndoRecord(records);
+    };
+    return success;
+  };
+
+  // 물 주기 취소
+  const undoWater = async (plant) => {
+    if(!currentUser?.id) return false;
+
+    const records = loadUndoRecord(currentUser.id);
+    const record = records[plant.id];
+
+    if(!isUndoAble(record, today)) return false;
+    const restoredPlant = {
+      ...plant, 
+      lastWatered: record.lastWatered, 
+      log: [...(record.log ?? [])]};
+
+      const success = await update(restoredPlant);
+
+      if(success) {
+        delete records[plant.id];
+        saveUndoRecord(records);
+      }
+      return success;
+  }
+  
+  const canUndoWater = (plant) => {
+    return isUndoAble(undoRecord[plant.id], today);
+  }
 
   // 4. 식물 추가 (POST)
   const add = async(plant) => {
@@ -179,8 +273,11 @@ export default function App() {
       await deletePlant(plant);
       setPlants((prev) => prev.filter((p) => p.id !== plant.id));
 
-      setCurrentId(null);
-      setView("garden");
+      const records = loadUndoRecord(currentUser?.id);
+      delete records[plant.id];
+      saveUndoRecord(records);
+
+      navigate("/", { replace: true });
     } catch(e) {
       setSaveError(`삭제에 실패했습니다: ${e.message}`);
     } finally {
@@ -197,29 +294,52 @@ export default function App() {
     try { localStorage.removeItem(USER_KEY); } catch {}
     setCurrentUser(null);
     setPlants([]);          // 이전 사람 식물이 잠깐 보이지 않게
-    setView("garden");
-    setCurrentId(null);
+    navigate("/", { replace: true });
     setAdding(false);
     setSaveError("");
+    setUndoRecord({});
   };
 
-  const open = (plant) => { setCurrentId(plant.id); setView("plant"); window.scrollTo(0, 0); };
-  const go = (v) => { setView(v); window.scrollTo(0, 0); };
-  const current = plants.find((p) => p.id === currentId);
+  // 사용자마다 Undo기록을 관리함
+  useEffect(() => {
+    setUndoRecord(loadUndoRecord(currentUser?.id));
+  },[currentUser?.id]);
+
+  // 1분 마다 날짜를 확인하고 달라지면 리렌더링
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setToday(todayISO());
+    }, 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const saveUndoRecord = (records) => {
+    setUndoRecord(records);
+
+    try {
+      if(currentUser?.id) {
+        localStorage.setItem(getUndoKey(currentUser.id), JSON.stringify(records));
+      }
+    } catch {}
+  }
+
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  const open = (plant) => navigate(`/plants/${plant.id}`);
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className={`sticky top-0 z-30 transition-colors ${scrolled ? "bg-paper/90 backdrop-blur border-b border-line" : "bg-paper"}`}>
         <div className="mx-auto max-w-6xl px-5 sm:px-8 h-[68px] flex items-center justify-between">
-          <button onClick={() => go("garden")} className="flex items-center gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-brand-600 grid place-items-center text-paper text-lg">🌿</span>
             <span className="font-display text-2xl font-extrabold tracking-tight">Sprout</span>
-          </button>
+          </Link>
           {currentUser &&(
             <nav className="flex items-center gap-1 sm:gap-2">
               <span className="hidden sm:inline text-sm text-mute mr-1">{currentUser.name} 님</span>
-              {[["garden", "Garden"], ["schedule", "Schedule"]].map(([k, l]) => (
-                <button key={k} onClick={() => go(k)} className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${view === k ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</button>
+              {[["/", "Garden"], ["/schedule", "Schedule"]].map(([to, l]) => (
+                <NavLink key={to} to={to} end className={({isActive}) => `rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</NavLink>
               ))}
               <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
               <button onClick={leave} className="rounded-full px-3 py-2 text-sm text-mute hover:text-ink transition-colors">사용자 바꾸기</button>
@@ -254,9 +374,12 @@ export default function App() {
 
             {status === "ready" && (
               <>
-                {view === "garden" && <Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} />}
-                {view === "schedule" && <Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} />}
-                {view === "plant" && current && <Plant plant={current} weather = {weather} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} />}
+                <Routes>
+                  <Route path="/" element={<Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} onUndoWater={undoWater} canUndoWater={canUndoWater} />} />
+                  <Route path="/schedule" element={<Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} onUndoWater={undoWater} canUndoWater={canUndoWater} />} />
+                  <Route path="/plants/:id" element={<PlantDetail plants={plants} weather={weather} onUpdate={update} onWater={water} onBack={() => navigate("/")} onEdit={setEditingPlant} onDelete={remove} onUndoWater={undoWater} canUndoWater={canUndoWater}/>} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
               </>
             )}
           </>
@@ -267,6 +390,7 @@ export default function App() {
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 text-sm text-mute flex flex-wrap justify-between gap-2">
           <span className="font-display">Sprout — keep every plant thriving.</span>
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="hover:text-ink">Weather data by Open-Meteo.com</a>
+          <a href="https://www.wikipedia.org/" target="_blank" rel="noreferrer" className="hover:text-ink">Plant photos from Wikipedia</a>
         </div>
       </footer>
 
