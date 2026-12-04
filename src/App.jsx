@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Routes, Route, Link, NavLink, useParams, useNavigate, useLocation } from "react-router-dom";
 import { todayISO, waterPlant } from "./lib.js";
 import { fetchPlants, createPlant, updatePlant, deletePlant } from "./api.js";
 import { ROOMS, LIGHT, DIFFICULTY } from "./data.js";
@@ -120,11 +121,30 @@ function AddPlant({ onClose, onSave, plant = null }) {
   );
 }
 
+// 404 화면
+function NotFound({ message = "페이지를 찾을 수 없습니다."}){
+  return(
+    <div className="text-center py-20">
+      <p className="font-semibold">{message}</p>
+      <Link to="/" className="inline-block mt-4 rounded-full bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 text-sm font-semibold">정원으로 가기</Link>
+    </div>
+  );
+}
+
+// 식물 상세 
+function PlantDetail({ plants, ...props }){
+  const {id} = useParams();
+  const plant = plants.find((p) => String(p.id) === id);
+  if(!plant)
+      return <NotFound message="식물을 찾을 수 없습니다."/>;
+  return <Plant plant={plant} {...props} />
+}
+
 export default function App() {
   const [plants, setPlants] = useState([]);
   const [editingPlant, setEditingPlant] = useState(null);
-  const [view, setView] = useState("garden");
-  const [currentId, setCurrentId] = useState(null);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [adding, setAdding] = useState(false);
   const scrolled = useScrolled();
 
@@ -257,8 +277,7 @@ export default function App() {
       delete records[plant.id];
       saveUndoRecord(records);
 
-      setCurrentId(null);
-      setView("garden");
+      navigate("/", { replace: true });
     } catch(e) {
       setSaveError(`삭제에 실패했습니다: ${e.message}`);
     } finally {
@@ -275,8 +294,7 @@ export default function App() {
     try { localStorage.removeItem(USER_KEY); } catch {}
     setCurrentUser(null);
     setPlants([]);          // 이전 사람 식물이 잠깐 보이지 않게
-    setView("garden");
-    setCurrentId(null);
+    navigate("/", { replace: true });
     setAdding(false);
     setSaveError("");
     setUndoRecord({});
@@ -305,23 +323,23 @@ export default function App() {
     } catch {}
   }
 
-  const open = (plant) => { setCurrentId(plant.id); setView("plant"); window.scrollTo(0, 0); };
-  const go = (v) => { setView(v); window.scrollTo(0, 0); };
-  const current = plants.find((p) => p.id === currentId);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
+  const open = (plant) => navigate(`/plants/${plant.id}`);
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className={`sticky top-0 z-30 transition-colors ${scrolled ? "bg-paper/90 backdrop-blur border-b border-line" : "bg-paper"}`}>
         <div className="mx-auto max-w-6xl px-5 sm:px-8 h-[68px] flex items-center justify-between">
-          <button onClick={() => go("garden")} className="flex items-center gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-xl bg-brand-600 grid place-items-center text-paper text-lg">🌿</span>
             <span className="font-display text-2xl font-extrabold tracking-tight">Sprout</span>
-          </button>
+          </Link>
           {currentUser &&(
             <nav className="flex items-center gap-1 sm:gap-2">
               <span className="hidden sm:inline text-sm text-mute mr-1">{currentUser.name} 님</span>
-              {[["garden", "Garden"], ["schedule", "Schedule"]].map(([k, l]) => (
-                <button key={k} onClick={() => go(k)} className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${view === k ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</button>
+              {[["/", "Garden"], ["/schedule", "Schedule"]].map(([to, l]) => (
+                <NavLink key={to} to={to} end className={({isActive}) => `rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</NavLink>
               ))}
               <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
               <button onClick={leave} className="rounded-full px-3 py-2 text-sm text-mute hover:text-ink transition-colors">사용자 바꾸기</button>
@@ -356,9 +374,12 @@ export default function App() {
 
             {status === "ready" && (
               <>
-                {view === "garden" && <Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} onUndoWater={undoWater} canUndoWater={canUndoWater} />}
-                {view === "schedule" && <Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} onUndoWater={undoWater} canUndoWater={canUndoWater} />}
-                {view === "plant" && current && <Plant plant={current} weather = {weather} onUpdate={update} onWater={water} onBack={() => go("garden")} onEdit={() => setEditingPlant(current)} onDelete={() => remove(current)} onUndoWater={undoWater} canUndoWater={canUndoWater}/>}
+                <Routes>
+                  <Route path="/" element={<Garden plants={plants} weather = {weather} onOpen={open} onWater={water} onAdd={() => setAdding(true)} onUndoWater={undoWater} canUndoWater={canUndoWater} />} />
+                  <Route path="/schedule" element={<Schedule plants={plants} weather = {weather} onOpen={open} onWater={water} onUndoWater={undoWater} canUndoWater={canUndoWater} />} />
+                  <Route path="/plants/:id" element={<PlantDetail plants={plants} weather={weather} onUpdate={update} onWater={water} onBack={() => navigate("/")} onEdit={setEditingPlant} onDelete={remove} onUndoWater={undoWater} canUndoWater={canUndoWater}/>} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
               </>
             )}
           </>
