@@ -1,5 +1,6 @@
 import { Img, Eyebrow, DuePill, Reveal } from "../components/ui.jsx";
 import { careOf, relDay, bucketBySchedule, gardenStats } from "../lib.js";
+import { ROOM_LABEL } from "../data.js";
 
 function Row({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
   const c = careOf(plant, weather);
@@ -8,10 +9,10 @@ function Row({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
       <button onClick={() => onOpen(plant)} className="shrink-0"><Img src={plant.imageUrl} alt="" className="w-14 h-14 rounded-xl" /></button>
       <button onClick={() => onOpen(plant)} className="flex-1 text-left min-w-0">
         <div className="font-semibold truncate">{plant.name} <span className="text-mute font-normal">· {plant.species}</span></div>
-        <div className="text-sm text-mute truncate">{plant.room} · every {c.interval} days</div>
+        <div className="text-sm text-mute truncate">{ROOM_LABEL[plant.room] ?? plant.room} · {c.interval}일마다.</div>
       </button>
       <DuePill care={c} relDay={relDay} />
-      <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0">{canUndoWater(plant) ? "↩︎ Undo" : "💧 Water"}</button>
+      <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
     </div>
   );
 }
@@ -42,12 +43,12 @@ export default function Schedule({ plants, weather, onOpen, onWater, onUndoWater
     <div className="space-y-10">
       <header className="pt-4">
         <Eyebrow>Care schedule</Eyebrow>
-        <h1 className="font-display text-5xl sm:text-6xl font-extrabold mt-4 tracking-tight">Never miss a watering.</h1>
-        <p className="text-mute mt-4 text-lg max-w-xl">Everything that needs you, sorted by when. Tap 💧 the moment you've watered and the whole schedule re-sorts itself.</p>
+        <h1 className="font-display text-5xl sm:text-6xl font-extrabold mt-4 tracking-tight">물 주는 날을 놓치지 마세요.</h1>
+        <p className="text-mute mt-4 text-lg max-w-xl">물 줄 날짜 순서로 정리했어요. 물을 주고 💧를 누르면 일정이 다시 정렬돼요.</p>
       </header>
 
       <div className="grid grid-cols-3 gap-4">
-        {[["Plants", s.total, ""], ["Need water now", s.due, s.due ? "text-rose" : "text-brand-600"], ["Due this week", s.soon, "text-clay"]].map(([l, n, tone]) => (
+        {[["전체 식물", s.total, ""], ["지금 물 필요", s.due, s.due ? "text-rose" : "text-brand-600"], ["이번 주 예정", s.soon, "text-clay"]].map(([l, n, tone]) => (
           <div key={l} className="bg-card border border-line rounded-4xl px-5 py-4 shadow-soft">
             <div className={`font-display text-3xl font-extrabold leading-none ${tone}`}>{n}</div>
             <div className="text-xs uppercase tracking-wider text-mute mt-1.5">{l}</div>
@@ -57,16 +58,16 @@ export default function Schedule({ plants, weather, onOpen, onWater, onUndoWater
 
       {b.now.length === 0 && (
         <div className="bg-brand-50 border border-brand-100 rounded-4xl p-6 text-center">
-          <div className="font-display text-2xl font-extrabold text-brand-700">Nothing due right now 🌿</div>
-          <p className="text-brand-700/70 mt-1">Your whole garden is hydrated. Enjoy the calm.</p>
+          <div className="font-display text-2xl font-extrabold text-brand-700">지금 물 줄 식물이 없어요 🌿</div>
+          <p className="text-brand-700/70 mt-1">모든 식물이 촉촉해요. 여유를 즐기세요.</p>
         </div>
       )}
 
       <div className="space-y-9">
-        <Section title="Needs water now" hint="overdue & due today" plants={b.now} weather={weather} onOpen={onOpen} onWater={onWater} accent="#b1442f" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
-        <Section title="Tomorrow" plants={b.tomorrow} weather={weather} onOpen={onOpen} onWater={onWater} accent="#c47a4e" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
-        <Section title="This week" plants={b.week} weather={weather} onOpen={onOpen} onWater={onWater} accent="#e0b13c" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
-        <Section title="Later" plants={b.later} weather={weather} onOpen={onOpen} onWater={onWater} accent="#2f7d43" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="지금 물 주기" hint="지났거나 오늘" plants={b.now} weather={weather} onOpen={onOpen} onWater={onWater} accent="#b1442f" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="내일" plants={b.tomorrow} weather={weather} onOpen={onOpen} onWater={onWater} accent="#c47a4e" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="이번 주" plants={b.week} weather={weather} onOpen={onOpen} onWater={onWater} accent="#e0b13c" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
+        <Section title="나중에" plants={b.later} weather={weather} onOpen={onOpen} onWater={onWater} accent="#2f7d43" onUndoWater={onUndoWater} canUndoWater={canUndoWater}/>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export const ROOMS = ["Living room", "Bedroom", "Kitchen", "Office", "Bathroom",
 
 // 저장 값(ROOMS)는 영어 그대로 두고 화면에만 한글로 보여 준다. "Garden"은 날씨 보정의 실외 판단에 쓰인다.
 export const ROOM_LABEL = {
-  "Livinng room": "거실",
+  "Living room": "거실",
   "Bedroom": "침실",
   "Kitchen": "주방",
   "Office": "서재",
