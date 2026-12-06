@@ -47,7 +47,6 @@ export default function Landing({ onEnter }) {
       </div>
       {error && <p className="text-sm text-rose mt-3">{error}</p>}
       <button className="w-full mt-6 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors">입장하기</button>
-      <p className="text-xs text-mute mt-4 text-center">보안 로그인이 아니에요. 실제 비밀번호는 쓰지 마세요.</p>
     </form>
   );
 }
