@@ -56,7 +56,6 @@ function AddPlant({ onClose, onSave, plant = null }) {
     waterEvery: plant?.waterEvery ?? 7,
     light: plant?.light ?? "bright",
     difficulty: plant?.difficulty ?? "easy",
-    humidity: plant?.humidity ?? "Average"
   }));
   const [finding, setFinding] = useState(false);
   const [lastWatered, setLastWatered] = useState(todayISO());
@@ -82,7 +81,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
       const success = await onSave({
         ...plant,
         name: f.name.trim(), species, room: f.room,
-        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, difficulty: f.difficulty,
         imageUrl,
       });
 
@@ -91,7 +90,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
       const success = await onSave({
         name: f.name.trim(), species, room: f.room,
         kw: species.toLowerCase().replace(/\s+/g, "-") + ",plant", seed: Math.floor(Math.random() * 90) + 1,
-        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, difficulty: f.difficulty,
         lastWatered: lastWatered, log: [lastWatered], imageUrl, note: "", tips: [],
       });
       if(success) onClose();
