@@ -56,7 +56,6 @@ function AddPlant({ onClose, onSave, plant = null }) {
     waterEvery: plant?.waterEvery ?? 7,
     light: plant?.light ?? "bright",
     difficulty: plant?.difficulty ?? "easy",
-    humidity: plant?.humidity ?? "Average"
   }));
   const [finding, setFinding] = useState(false);
   const [lastWatered, setLastWatered] = useState(todayISO());
@@ -82,7 +81,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
       const success = await onSave({
         ...plant,
         name: f.name.trim(), species, room: f.room,
-        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, difficulty: f.difficulty,
         imageUrl,
       });
 
@@ -91,7 +90,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
       const success = await onSave({
         name: f.name.trim(), species, room: f.room,
         kw: species.toLowerCase().replace(/\s+/g, "-") + ",plant", seed: Math.floor(Math.random() * 90) + 1,
-        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, humidity: f.humidity, difficulty: f.difficulty,
+        waterEvery: Math.max(1, parseInt(f.waterEvery) || 7), light: f.light, difficulty: f.difficulty,
         lastWatered: lastWatered, log: [lastWatered], imageUrl, note: "", tips: [],
       });
       if(success) onClose();
@@ -105,7 +104,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
         <div className="space-y-3">
           <input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Nickname (e.g. Monty)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
           <input value={f.species} onChange={(e) => setF({ ...f, species: e.target.value })} placeholder="Species (e.g. Monstera Deliciosa)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
-          {!plant && (<label className="block text-sm text-mute"> 마지막으로 물을 준 날을 선택하세요 <input type="date" value={lastWatered} max={todayISO()} onChange={(e) => setLastWatered(e.target.value)} className="mt-2 w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400"></input></label>)}
+          {!plant && (<label className="block text-sm text-mute"> 마지막으로 물을 준 날을 선택하세요 <input type="date" value={lastWatered} max={todayISO()} required onChange={(e) => setLastWatered(e.target.value)} className="mt-2 w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400"></input></label>)}
           <div className="flex gap-3">
             <select value={f.room} onChange={(e) => setF({ ...f, room: e.target.value })} className="flex-1 rounded-2xl border border-line px-3 py-3 text-sm bg-paper">{ROOMS.map((r) => <option key={r}>{r}</option>)}</select>
             <label className="flex items-center gap-2 text-sm text-mute rounded-2xl border border-line px-3 bg-paper">Water every<input type="number" min="1" value={f.waterEvery} onChange={(e) => setF({ ...f, waterEvery: e.target.value })} className="w-12 bg-transparent py-3 text-ink font-semibold" />d</label>

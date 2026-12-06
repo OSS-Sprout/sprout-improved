@@ -51,7 +51,6 @@ export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdi
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
             <Fact k="Water" v={c.interval === plant.waterEvery ? `Every ${plant.waterEvery}d` : `${plant.waterEvery}d → ${c.interval}d`} icon="💧" />
             <Fact k="Light" v={light.label} icon={light.icon} />
-            <Fact k="Humidity" v={plant.humidity} icon="💨" />
             <Fact k="Care" v={diff.label} dot={diff.color} />
           </div>
           {c.reason && <p className="text-sm text-mute mt-3">날씨 보정: {c.reason}</p>}
