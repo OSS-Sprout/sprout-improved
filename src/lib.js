@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { THRESHOLD } from "./weather.js";
 
-
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const DAY = 86400000;
 const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 export const todayISO = () => { const d = today0(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-export const fmtDate = (iso) => { const d = parse(iso); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+export const fmtDate = (iso) => { const d = parse(iso); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
 
 export function adjustInterval(plant, weather){
   const base = plant.waterEvery;
@@ -53,11 +51,10 @@ export function careOf(plant, weather = null) {
 }
 
 export function relDay(n) {
-  if (n < 0) return `${-n} day${n === -1 ? "" : "s"} overdue`;
-  if (n === 0) return "Today";
-  if (n === 1) return "Tomorrow";
-  if (n <= 7) return `in ${n} days`;
-  return `in ${n} days`;
+  if (n < 0) return `${-n}일 지남`;
+  if (n === 0) return "오늘";
+  if (n === 1) return "내일";
+    return `${n}일 후`;
 }
 
 export function waterPlant(plant) {
