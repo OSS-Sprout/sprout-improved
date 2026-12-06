@@ -100,7 +100,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
     <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-ink/40 backdrop-blur-sm" onClick={onClose}>
       <form onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-md bg-card rounded-4xl p-7 shadow-lift animate-fadeUp">
         <h2 className="font-display text-2xl font-extrabold">{plant ? "식물 정보 수정" : "새 식물 등록"}</h2>
-        <p className="text-sm text-mute mt-1 mb-5">{plant ? "바꿀 내용을 고친 뒤 저장하세요." : "새 초록 친구를 정원에 들여보세요."}</p>
+        <p className="text-sm text-mute mt-1 mb-5">{plant ? "바꿀 내용을 고친 뒤 저장하세요." : "새 식물을 정원에 들여보세요."}</p>
         <div className="space-y-3">
           <input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="별명 (예: 몬티)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
           <input value={f.species} onChange={(e) => setF({ ...f, species: e.target.value })} placeholder="종 이름 (예: 몬스테라)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
