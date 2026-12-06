@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, Link, NavLink, useParams, useNavigate, useLocation } from "react-router-dom";
 import { todayISO, waterPlant } from "./lib.js";
 import { fetchPlants, createPlant, updatePlant, deletePlant } from "./api.js";
-import { ROOMS, LIGHT, DIFFICULTY } from "./data.js";
+import { ROOMS, ROOM_LABEL, LIGHT, DIFFICULTY} from "./data.js";
 import Garden from "./views/Garden.jsx";
 import Plant from "./views/Plant.jsx";
 import Schedule from "./views/Schedule.jsx";
@@ -99,15 +99,15 @@ function AddPlant({ onClose, onSave, plant = null }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4 bg-ink/40 backdrop-blur-sm" onClick={onClose}>
       <form onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-md bg-card rounded-4xl p-7 shadow-lift animate-fadeUp">
-        <h2 className="font-display text-2xl font-extrabold">{plant ? "Edit Plant" : "Add a plant"}</h2>
-        <p className="text-sm text-mute mt-1 mb-5">Welcome a new green friend to the garden.</p>
+        <h2 className="font-display text-2xl font-extrabold">{plant ? "식물 정보 수정" : "새 식물 등록"}</h2>
+        <p className="text-sm text-mute mt-1 mb-5">{plant ? "바꿀 내용을 고친 뒤 저장하세요." : "새 식물을 정원에 들여보세요."}</p>
         <div className="space-y-3">
-          <input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Nickname (e.g. Monty)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
-          <input value={f.species} onChange={(e) => setF({ ...f, species: e.target.value })} placeholder="Species (e.g. Monstera Deliciosa)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
+          <input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="별명 (예: 몬티)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
+          <input value={f.species} onChange={(e) => setF({ ...f, species: e.target.value })} placeholder="종 이름 (예: 몬스테라)" className="w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400" />
           {!plant && (<label className="block text-sm text-mute"> 마지막으로 물을 준 날을 선택하세요 <input type="date" value={lastWatered} max={todayISO()} required onChange={(e) => setLastWatered(e.target.value)} className="mt-2 w-full rounded-2xl border border-line px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-400"></input></label>)}
           <div className="flex gap-3">
-            <select value={f.room} onChange={(e) => setF({ ...f, room: e.target.value })} className="flex-1 rounded-2xl border border-line px-3 py-3 text-sm bg-paper">{ROOMS.map((r) => <option key={r}>{r}</option>)}</select>
-            <label className="flex items-center gap-2 text-sm text-mute rounded-2xl border border-line px-3 bg-paper">Water every<input type="number" min="1" value={f.waterEvery} onChange={(e) => setF({ ...f, waterEvery: e.target.value })} className="w-12 bg-transparent py-3 text-ink font-semibold" />d</label>
+            <select value={f.room} onChange={(e) => setF({ ...f, room: e.target.value })} className="flex-1 rounded-2xl border border-line px-3 py-3 text-sm bg-paper">{ROOMS.map((r) => <option key={r} value={r}>{ROOM_LABEL[r]}</option>)}</select>
+            <label className="flex items-center gap-2 text-sm text-mute rounded-2xl border border-line px-3 bg-paper">물 주기<input type="number" min="1" value={f.waterEvery} onChange={(e) => setF({ ...f, waterEvery: e.target.value })} className="w-12 bg-transparent py-3 text-ink font-semibold" />일마다</label>
           </div>
           <div className="flex gap-3">
             <select value={f.light} onChange={(e) => setF({ ...f, light: e.target.value })} className="flex-1 rounded-2xl border border-line px-3 py-3 text-sm bg-paper">{Object.entries(LIGHT).map(([k, v]) => <option key={k} value={k}>{v.icon} {v.label}</option>)}</select>
@@ -115,8 +115,8 @@ function AddPlant({ onClose, onSave, plant = null }) {
           </div>
         </div>
         <div className="flex gap-2 mt-6">
-          <button type="button" onClick={onClose} className="flex-1 rounded-full border border-line py-2.5 text-sm font-medium text-mute hover:text-ink">Cancel</button>
-          <button disabled={finding} className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors disabled:opacity-60">{finding ? "사진 찾는 중…" : plant ? "Save changes" : "Add to garden"}</button>
+          <button type="button" onClick={onClose} className="flex-1 rounded-full border border-line py-2.5 text-sm font-medium text-mute hover:text-ink">취소</button>
+          <button disabled={finding} className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors disabled:opacity-60">{finding ? "사진 찾는 중…" : plant ? "저장하기" : "추가"}</button>
         </div>
       </form>
     </div>
@@ -340,10 +340,10 @@ export default function App() {
           {currentUser &&(
             <nav className="flex items-center gap-1 sm:gap-2">
               <span className="hidden sm:inline text-sm text-mute mr-1">{currentUser.name} 님</span>
-              {[["/", "Garden"], ["/schedule", "Schedule"]].map(([to, l]) => (
+              {[["/", "정원"], ["/schedule", "일정"]].map(([to, l]) => (
                 <NavLink key={to} to={to} end className={({isActive}) => `rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</NavLink>
               ))}
-              <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
+              <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ 식물 추가</button>
               <button onClick={leave} className="rounded-full px-3 py-2 text-sm text-mute hover:text-ink transition-colors">사용자 바꾸기</button>
             </nav>
           )}
@@ -390,9 +390,9 @@ export default function App() {
 
       <footer className="border-t border-line mt-10">
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 text-sm text-mute flex flex-wrap justify-between gap-2">
-          <span className="font-display">Sprout — keep every plant thriving.</span>
+          <span className="font-display">Sprout — 우리 집 식물 물 주기 도우미.</span>
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="hover:text-ink">Weather data by Open-Meteo.com</a>
-          <a href="https://www.wikipedia.org/" target="_blank" rel="noreferrer" className="hover:text-ink">Plant photos from Wikipedia</a>
+          <a href="https://www.wikipedia.org/" target="_blank" rel="noreferrer" className="hover:text-ink">식물 사진: Wikipedia</a>
         </div>
       </footer>
 

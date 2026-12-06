@@ -1,5 +1,6 @@
 import { Img, Eyebrow, Badge, DuePill, Reveal } from "../components/ui.jsx";
 import { careOf, relDay, gardenStats } from "../lib.js";
+import { ROOM_LABEL } from "../data.js";
 
 export function PlantCard({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
   const c = careOf(plant, weather);
@@ -17,8 +18,8 @@ export function PlantCard({ plant, weather, onOpen, onWater, onUndoWater, canUnd
           <DuePill care={c} relDay={relDay} />
         </div>
         <div className="flex items-center justify-between mt-3.5">
-          <Badge icon="📍">{plant.room}</Badge>
-          <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors">{canUndoWater(plant) ? "↩︎ Undo" : "💧 Water"}</button>
+          <Badge icon="📍">{ROOM_LABEL[plant.room] ?? plant.room}</Badge>
+          <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
         </div>
       </div>
     </div>
@@ -61,11 +62,11 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndo
       {/* today hero */}
       <Reveal>
         <section className="rounded-5xl p-7 sm:p-10 shadow-soft" style={{ background: "linear-gradient(135deg,#235e33,#2f7d43 55%,#4c9a5a)" }}>
-          <Eyebrow className="text-brand-100">Today in your garden</Eyebrow>
+          <Eyebrow className="text-brand-100">오늘의 정원</Eyebrow>
           {due.length > 0 ? (
             <>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight">{due.length} plant{due.length > 1 ? "s are" : " is"} thirsty.</h1>
-              <p className="text-brand-100/90 mt-2 text-lg">A quick round with the watering can and you're done for the day.</p>
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight">물이 필요한 식물 {due.length}개</h1>
+              <p className="text-brand-100/90 mt-2 text-lg">물뿌리개 들고 한 바귀만 돌면 오늘 할 일 끝!</p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-7">
                 {due.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 bg-white/10 backdrop-blur rounded-2xl p-2.5 pr-3">
@@ -81,8 +82,8 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndo
             </>
           ) : (
             <>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight">All watered. 🌿</h1>
-              <p className="text-brand-100/90 mt-2 text-lg">Every plant is happy. Check back tomorrow — nothing's due today.</p>
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight">오늘의 물 주기 끝! 🌿</h1>
+              <p className="text-brand-100/90 mt-2 text-lg">오늘 물 줄 식물이 없어요. 내일 다시 확인하세요.</p>
             </>
           )}
         </section>
@@ -92,16 +93,16 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndo
 
       {/* stats */}
       <div className="grid grid-cols-3 gap-4">
-        <MiniStat n={s.total} label="Plants" />
-        <MiniStat n={s.due} label="Need water" tone={s.due ? "text-rose" : "text-brand-600"} />
-        <MiniStat n={s.soon} label="Due this week" tone="text-clay" />
+        <MiniStat n={s.total} label="전체 식물" />
+        <MiniStat n={s.due} label="물 필요" tone={s.due ? "text-rose" : "text-brand-600"} />
+        <MiniStat n={s.soon} label="이번 주 예정" tone="text-clay" />
       </div>
 
       {/* garden grid */}
       <section>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-display text-3xl font-extrabold">Your garden</h2>
-          <button onClick={onAdd} className="bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ Add plant</button>
+          <h2 className="font-display text-3xl font-extrabold">My Garden</h2>
+          <button onClick={onAdd} className="bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ 식물 추가</button>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           {plants.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.04}><PlantCard plant={p} weather={weather} onOpen={onOpen} onWater={onWater} onUndoWater={onUndoWater} canUndoWater={canUndoWater} /></Reveal>)}
