@@ -66,7 +66,7 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndo
           {due.length > 0 ? (
             <>
               <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight">물이 필요한 식물 {due.length}개</h1>
-              <p className="text-brand-100/90 mt-2 text-lg">물뿌리개 들고 한 바귀만 돌면 오늘 할 일 끝!</p>
+              <p className="text-brand-100/90 mt-2 text-lg">물뿌리개 들고 한 바퀴만 돌면 오늘 할 일 끝!</p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-7">
                 {due.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 bg-white/10 backdrop-blur rounded-2xl p-2.5 pr-3">
