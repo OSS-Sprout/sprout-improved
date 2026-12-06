@@ -116,7 +116,7 @@ function AddPlant({ onClose, onSave, plant = null }) {
         </div>
         <div className="flex gap-2 mt-6">
           <button type="button" onClick={onClose} className="flex-1 rounded-full border border-line py-2.5 text-sm font-medium text-mute hover:text-ink">취소</button>
-          <button disabled={finding} className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors disabled:opacity-60">{finding ? "사진 찾는 중…" : plant ? "저장하기" : "정원에 추가"}</button>
+          <button disabled={finding} className="flex-1 rounded-full bg-brand-600 hover:bg-brand-700 text-white py-2.5 text-sm font-semibold transition-colors disabled:opacity-60">{finding ? "사진 찾는 중…" : plant ? "저장하기" : "추가"}</button>
         </div>
       </form>
     </div>
