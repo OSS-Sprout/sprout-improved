@@ -9,7 +9,7 @@ function Row({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
       <button onClick={() => onOpen(plant)} className="shrink-0"><Img src={plant.imageUrl} alt="" className="w-14 h-14 rounded-xl" /></button>
       <button onClick={() => onOpen(plant)} className="flex-1 text-left min-w-0">
         <div className="font-semibold truncate">{plant.name} <span className="text-mute font-normal">· {plant.species}</span></div>
-        <div className="text-sm text-mute truncate">{ROOM_LABEL[plant.room] ?? plant.room} · {c.interval}일마다.</div>
+        <div className="text-sm text-mute truncate">{ROOM_LABEL[plant.room] ?? plant.room} · {c.interval}일마다</div>
       </button>
       <DuePill care={c} relDay={relDay} />
       <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
