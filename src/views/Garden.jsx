@@ -17,9 +17,9 @@ export function PlantCard({ plant, weather, onOpen, onWater, onUndoWater, canUnd
           </button>
           <DuePill care={c} relDay={relDay} />
         </div>
-        <div className="flex items-center justify-between mt-3.5">
+        <div className="flex items-center justify-between gap-2 mt-3.5">
           <Badge icon="📍">{ROOM_LABEL[plant.room] ?? plant.room}</Badge>
-          <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
+          <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="shrink-0 whitespace-nowrap rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
         </div>
       </div>
     </div>
@@ -65,7 +65,7 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndo
           <Eyebrow className="text-brand-100">오늘의 정원</Eyebrow>
           {due.length > 0 ? (
             <>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight">물이 필요한 식물 {due.length}개</h1>
+              <h1 className="font-display text-2xl sm:text-5xl font-extrabold text-paper mt-3 tracking-tight break-keep">물이 필요한 식물 {due.length}개</h1>
               <p className="text-brand-100/90 mt-2 text-lg">물뿌리개 들고 한 바퀴만 돌면 오늘 할 일 끝!</p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-7">
                 {due.map((p) => (
@@ -104,7 +104,7 @@ export default function Garden({ plants, weather, onOpen, onWater, onAdd, onUndo
           <h2 className="font-display text-3xl font-extrabold">My Garden</h2>
           <button onClick={onAdd} className="bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ 식물 추가</button>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {plants.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 0.04}><PlantCard plant={p} weather={weather} onOpen={onOpen} onWater={onWater} onUndoWater={onUndoWater} canUndoWater={canUndoWater} /></Reveal>)}
         </div>
       </section>
