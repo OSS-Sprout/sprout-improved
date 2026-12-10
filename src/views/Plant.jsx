@@ -11,6 +11,8 @@ export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdi
   const c = careOf(plant, weather);
   const daysSince = c.interval - c.daysUntil;
   const thirst = Math.min(100, Math.max(0, Math.round((daysSince / c.interval) * 100)));
+  const MIN_THIRST_WIDTH = 3;
+  const barWidth = Math.max(MIN_THIRST_WIDTH, 100 - thirst);
   const diff = DIFFICULTY[plant.difficulty] || DIFFICULTY.easy;
   const light = LIGHT[plant.light] || LIGHT.bright;
   const saveNote = () => { onUpdate({ ...plant, note }); setSaved(true); setTimeout(() => setSaved(false), 1500); };
@@ -43,7 +45,7 @@ export default function Plant({ plant, weather, onUpdate, onWater, onBack, onEdi
               <Eyebrow>흙 상태</Eyebrow>
               <span className="text-sm text-mute">{c.due ? "물이 필요해요" : `${daysSince}일 전에 물 줌 · 다음 물 주기 ${relDay(c.daysUntil)}`}</span>
             </div>
-            <Bar pct={100 - thirst} color={c.overdue ? "#b1442f" : c.due ? "#c47a4e" : "#2f7d43"} className="h-3" />
+            <Bar pct={barWidth} color={c.overdue ? "#b1442f" : c.due ? "#c47a4e" : "#2f7d43"} className="h-3" />
             <div className="flex justify-between text-xs text-mute mt-1.5"><span>목마름</span><span>방금 물 줌</span></div>
           </div>
 

@@ -5,14 +5,18 @@ import { ROOM_LABEL } from "../data.js";
 function Row({ plant, weather, onOpen, onWater, onUndoWater, canUndoWater }) {
   const c = careOf(plant, weather);
   return (
-    <div className="flex items-center gap-4 bg-card border border-line rounded-2xl p-3 shadow-soft">
+    <div className="flex items-center gap-3 sm:gap-4 bg-card border border-line rounded-2xl p-3 shadow-soft">
       <button onClick={() => onOpen(plant)} className="shrink-0"><Img src={plant.imageUrl} alt="" className="w-14 h-14 rounded-xl" /></button>
       <button onClick={() => onOpen(plant)} className="flex-1 text-left min-w-0">
-        <div className="font-semibold truncate">{plant.name} <span className="text-mute font-normal">· {plant.species}</span></div>
+        <div className="font-semibold break-words">{plant.name} <span className="text-mute font-normal">· {plant.species}</span></div>
         <div className="text-sm text-mute truncate">{ROOM_LABEL[plant.room] ?? plant.room} · {c.interval}일마다</div>
       </button>
-      <DuePill care={c} relDay={relDay} />
-      <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
+      
+      <div className="hidden sm:block shrink-0">
+        <DuePill care={c} relDay={relDay} />      
+      </div>
+
+      <button onClick={() => canUndoWater(plant) ? onUndoWater(plant) : onWater(plant)} className="rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 px-3.5 py-1.5 text-sm font-semibold transition-colors shrink-0 whitespace-nowrap">{canUndoWater(plant) ? "↩︎ 취소" : "💧 물 주기"}</button>
     </div>
   );
 }
@@ -43,15 +47,15 @@ export default function Schedule({ plants, weather, onOpen, onWater, onUndoWater
     <div className="space-y-10">
       <header className="pt-4">
         <Eyebrow>Care schedule</Eyebrow>
-        <h1 className="font-display text-5xl sm:text-6xl font-extrabold mt-4 tracking-tight">물 주는 날을 놓치지 마세요.</h1>
-        <p className="text-mute mt-4 text-lg max-w-xl">물 줄 날짜 순서로 정리했어요. 물을 주고 💧를 누르면 일정이 다시 정렬돼요.</p>
+        <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold mt-4 tracking-tight break-keep">물 주는 날을 놓치지 마세요.</h1>
+        <p className="text-mute mt-4 text-sm sm:text-lg max-w-xl break-keep leading-relaxed">물 줄 날짜 순서로 정리했어요. 물을 주고 💧를 누르면 일정이 다시 정렬돼요.</p>
       </header>
 
       <div className="grid grid-cols-3 gap-4">
         {[["전체 식물", s.total, ""], ["지금 물 필요", s.due, s.due ? "text-rose" : "text-brand-600"], ["이번 주 예정", s.soon, "text-clay"]].map(([l, n, tone]) => (
-          <div key={l} className="bg-card border border-line rounded-4xl px-5 py-4 shadow-soft">
+          <div key={l} className="bg-card border border-line rounded-4xl px-3 sm:px-5 py-4 shadow-soft min-w-0">
             <div className={`font-display text-3xl font-extrabold leading-none ${tone}`}>{n}</div>
-            <div className="text-xs uppercase tracking-wider text-mute mt-1.5">{l}</div>
+            <div className="text-xs uppercase tracking-wider text-mute mt-1.5 break-keep">{l}</div>
           </div>
         ))}
       </div>
