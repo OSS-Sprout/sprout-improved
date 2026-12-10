@@ -149,6 +149,7 @@ export default function App() {
   const { pathname } = useLocation();
   const [adding, setAdding] = useState(false);
   const scrolled = useScrolled();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const [currentUser, setCurrentUser] = useState(loadSavedUser); // {id, name} 또는 null 저장
 
@@ -326,6 +327,10 @@ export default function App() {
   }
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  
+  useEffect(() => {
+  setIsMenuOpen(false);
+}, [pathname]);
 
   const open = (plant) => navigate(`/plants/${plant.id}`);
 
@@ -337,15 +342,38 @@ export default function App() {
             <span className="w-8 h-8 rounded-xl bg-brand-600 grid place-items-center text-paper text-lg">🌿</span>
             <span className="font-display text-2xl font-extrabold tracking-tight">Sprout</span>
           </Link>
+
           {currentUser &&(
-            <nav className="flex items-center gap-1 sm:gap-2">
-              <span className="hidden sm:inline text-sm text-mute mr-1">{currentUser.name} 님</span>
-              {[["/", "정원"], ["/schedule", "일정"]].map(([to, l]) => (
-                <NavLink key={to} to={to} end className={({isActive}) => `rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</NavLink>
-              ))}
-              <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ 식물 추가</button>
-              <button onClick={leave} className="rounded-full px-3 py-2 text-sm text-mute hover:text-ink transition-colors">사용자 바꾸기</button>
-            </nav>
+            <>
+              <nav className="hidden md:flex items-center gap-1 sm:gap-2">
+                <span className="text-sm text-mute mr-1">{currentUser.name} 님</span>
+                {[["/", "정원"], ["/schedule", "일정"]].map(([to, l]) => (
+                  <NavLink key={to} to={to} end className={({isActive}) => `rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? "text-brand-600" : "text-mute hover:text-ink"}`}>{l}</NavLink>
+                ))}
+                <button onClick={() => setAdding(true)} className="ml-1 bg-ink text-paper rounded-full px-4 py-2 text-sm font-semibold hover:bg-brand-700 transition-colors">+ 식물 추가</button>
+                <button onClick={leave} className="rounded-full px-3 py-2 text-sm text-mute hover:text-ink transition-colors">사용자 바꾸기</button>
+              </nav>
+
+              <button type="button" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label={isMenuOpen ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={isMenuOpen} className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-line text-ink hover:bg-card transition-colors">
+                {isMenuOpen ? ( <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"> <path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg>)
+                : (<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">  <path d="M4 6h16" /> <path d="M4 12h16" /> <path d="M4 18h16" /></svg>)}
+              </button>
+
+
+              {isMenuOpen && <nav className="md:hidden absolute top-full left-0 right-0 bg-paper border-b border-line shadow-lift px-5 py-4 flex flex-col gap-2">
+                <p className="text-sm text-mute px-3 py-2">{currentUser.name} 님</p>
+                <NavLink to="/" end className={({isActive}) => `rounded-xl px-4 py-3 font-medium
+                  ${isActive ? "bg-brand-600/10 text-brand-600" : "text-ink hover:bg-card" }`}> 정원
+                </NavLink>
+
+                <NavLink to="/schedule" className={({ isActive }) => `rounded-xl px-4 py-3 font-medium 
+                  ${isActive ? "bg-brand-600/10 text-brand-600" : "text-ink hover:bg-card"}`}> 일정
+                </NavLink>
+
+                <button onClick={() => {setAdding(true); setIsMenuOpen(false);}} className="rounded-xl px-4 py-3 text-left font-semibold bg-ink text-paper"> + 식물 추가</button>
+                <button onClick={() => {setIsMenuOpen(false); leave()}} className="rounded-xl px-4 py-3 text-left text-mute hover:bg-card"> 사용자 바꾸기 </button>
+              </nav>}
+            </>
           )}
         </div>
       </header>
