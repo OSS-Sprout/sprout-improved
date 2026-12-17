@@ -25,6 +25,11 @@ https://sprout-improved.vercel.app
 | 습도 항목 제거 | 입력칸 없이 항상 "Average"로 저장되고, 어떤 계산에도 쓰이지 않았다 | 식물 데이터와 화면에서 습도 항목을 없앴다. 공기 건조함은 날씨 보정의 이슬점으로 반영한다 |
 | 한국어화 | 화면 문구와 날짜가 영어였다 | 화면 문구와 날짜 형식(`12월 7일`, `3일 후`)을 한국어로 바꾸었다. 저장 값은 영어로 유지하고 화면에서만 한글로 보여 준다 |
 
+## 주요 기능 및 차별성
+- 로그인, 식물 등록/수정/삭제, 오늘 물 줄 식물 확인 및 기록, 물 주기 간격 자동 계산 등
+- 고정 주기가 아닌 기상 데이터를 가지고 실내와 실외의 식물에 맞게 계산하여 물 주는 주기를 보정한다. 
+
+
 ## 기술 스택
 React 19 · Vite 8 · Tailwind CSS 3 · React Router 7 · axios · MockAPI · Open-Meteo · Vercel
 
@@ -47,6 +52,11 @@ React 19 · Vite 8 · Tailwind CSS 3 · React Router 7 · axios · MockAPI · Op
    npm run build
    ```
 
+## 팀원별 담당 기능
+| 팀원 | 담당 기능 |
+|---|---|
+| 김명성 | 최종 Merge 및 배포 관리, MockAPI 사용자별 정원, 날씨 보정 계산, 라우팅, 사진 API, 습도 제거, 한국어화 |
+| 김강욱 | Open-Meteo 조회 API, 식물 수정·삭제, 물 주기 취소, 마지막 물 준 날 입력, 모바일 반응형 |
 ## 데이터 출처
 - Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)
 - 식물 사진: Wikipedia / Wikimedia Commons
